@@ -12,7 +12,7 @@ function setup() {
     elementSize = (windowWidth / elementsPerRow);
 
     //determine size of gap
-    gap = - (elementSize / 10);
+    gap = - (elementSize / 5);
 
     pushElements();
 }

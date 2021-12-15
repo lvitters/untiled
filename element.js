@@ -33,8 +33,8 @@ class Element {
         this.sT = this.sT + random(.01);
         this.bT = this.bT + random(.01);
         this.hue = map(noise(this.hT), 0, 1, -30, 390);
-        this.sat = map(noise(this.sT), 0, 1, 5, 100);
-        this.bri = map(noise(this.bT), 0, 1, 5, 100);
+        this.sat = map(noise(this.sT), 0, 1, 35, 100);
+        this.bri = map(noise(this.bT), 0, 1, 35, 100);
         this.col = color(this.hue, this.sat, this.bri);
     }
 }
