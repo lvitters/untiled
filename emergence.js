@@ -1,23 +1,24 @@
 var elements = [];
 var elementSize;
 var gap;
-var elementsPerRow = 20;
+var elementsPerRow = 50;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
-    colorMode(HSB, 360, 100, 100, 100);
+    colorMode(HSB, 360, 100, 100);
     rectMode(CENTER);
 
     //determine size of single element
     elementSize = (windowWidth / elementsPerRow);
 
     //determine size of gap
-    gap = elementSize / 5;
+    gap = - (elementSize / 10);
 
     pushElements();
 }
 
 function draw() {
+    background(255);
     translate(elementSize/2, elementSize/2);
     drawElements();
 }
