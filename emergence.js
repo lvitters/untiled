@@ -6,9 +6,6 @@ var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
 
-var bgHue;
-var bgT = random(100);
-
 function setup() {
     createCanvas(windowWidth, windowHeight);
     colorMode(HSB, 360, 100, 100);
@@ -24,7 +21,7 @@ function setup() {
 }
 
 function draw() {
-    computeBackground();
+    background(0);
     
     frameRate(60);
     
@@ -88,13 +85,6 @@ function switchShapes() {
         areMorphing = false;
     }
     //console.log(areMorphing);
-}
-
-//calculate background color
-function computeBackground() {
-    bgT += 0.001;
-    bgHue = map(noise(bgT, 0, 1, -40, 400));
-    background(color(bgHue, 100, 100));
 }
 
 //check key presses
