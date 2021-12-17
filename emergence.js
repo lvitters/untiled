@@ -3,6 +3,8 @@ var elementSize;
 var gap;
 var elementsPerRow = 25;
 var areOverlapping = true;
+var areMorphing = false;
+var morphCounter = 0;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -20,6 +22,7 @@ function setup() {
 
 function draw() {
     background(0);
+    frameRate(60);
     switchShapes();
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
@@ -63,6 +66,8 @@ function drawElements() {
 //switch the shapes in time interval
 function switchShapes() {
     if (frameCount % 600 == 0) {
+        //set areMorphing to true
+        areMorphing = true;
         for (let i = 0; i < elements.length; i++) {
             let b = elements[i];
             b.state++;
@@ -71,6 +76,13 @@ function switchShapes() {
             }
         }
     }
+    //increment counter and reset after 3 seconds (180 frames)
+    morphCounter++;
+    if (morphCounter > 180) {
+        morphCounter = 0;
+        areMorphing = false;
+    }
+    //console.log(areMorphing);
 }
 
 //check key presses

@@ -66,9 +66,9 @@ class Element {
         //rotation
         this.roT += random(.01);
         this.rotation = map(noise(this.roT), 0, 1, 0, 10);
-        //if only circles are there, every 10 seconds, switch between rotating and not rotating
+        //if only circles are there, every x seconds, if the shapes aren't currently morphing, switch between rotating and not rotating
         //(to hide the transition between rotation and no rotation)
-        if (this.state == 0 && frameCount % 600 == 0) {
+        if (this.state == 0 && frameCount % 300 == 0 && areMorphing == false) {
             this.isRotating = !this.isRotating;
             console.log("rotating: " + this.isRotating);
         }
