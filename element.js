@@ -5,6 +5,8 @@ class Element {
         
         //size and position
         this.size = size;
+        this.scale = 1;
+        this.scaleT = 0;
         this.xPos = xPos;
         this.yPos = yPos;
         this.pos = createVector(this.xPos, this.yPos);
@@ -29,23 +31,29 @@ class Element {
 
     //draw single element
     draw() {
-        this.computeColor();
+        this.compute();
         fill(this.col);
         noStroke();
         push();
-            translate(this.xPos, this.yPos);
+            translate(this.pos.x, this.pos.y);
+            scale(this.scale);
             this.drawShapes();
         pop();
     }
 
-    computeColor() {
-        this.hT = this.hT + random(.01);
-        this.sT = this.sT + random(.01);
-        this.bT = this.bT + random(.01);
+    compute() {
+        //color
+        this.hT += random(.01);
+        this.sT += random(.01);
+        this.bT += random(.01);
         this.hue = map(noise(this.hT), 0, 1, -30, 390);
         this.sat = map(noise(this.sT), 0, 1, 35, 100);
         this.bri = map(noise(this.bT), 0, 1, 35, 100);
         this.col = color(this.hue, this.sat, this.bri);
+
+        //scale
+        this.scaleT += random(.01);
+        this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2);
     }
 
     initShapes() {
@@ -62,20 +70,20 @@ class Element {
 
         // A square is a bunch of vertices along straight lines
         // Top of square
-        for (let x = -50; x < 50; x += 10) {
-            this.square.push(createVector(x, -50));
+        for (let x = -this.size/2; x < this.size/2; x += this.size/2/5) {
+            this.square.push(createVector(x, -this.size/2));
         }
         // Right side
-        for (let y = -50; y < 50; y += 10) {
-            this.square.push(createVector(50, y));
+        for (let y = -this.size/2; y < this.size/2; y += this.size/2/5) {
+            this.square.push(createVector(this.size/2, y));
         }
         // Bottom
-        for (let x = 50; x > -50; x -= 10) {
-            this.square.push(createVector(x, 50));
+        for (let x = this.size/2; x > -this.size/2; x -= this.size/2/5) {
+            this.square.push(createVector(x, this.size/2));
         }
         // Left side
-        for (let y = 50; y > -50; y -= 10) {
-            this.square.push(createVector(-50, y));
+        for (let y = this.size/2; y > -this.size/2; y -= this.size/2/5) {
+            this.square.push(createVector(-this.size/2, y));
         }
     }
 

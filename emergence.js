@@ -1,7 +1,8 @@
 var elements = [];
 var elementSize;
 var gap;
-var elementsPerRow = 10;
+var elementsPerRow = 25;
+var scaleUnderZero = false;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -18,7 +19,7 @@ function setup() {
 }
 
 function draw() {
-    background(255);
+    if (frameCount % 60 ) background(0);
     translate(elementSize/2, elementSize/2);
     drawElements();
 }
@@ -30,13 +31,30 @@ function pushElements() {
             elements.push(new Element(elementSize, i * elementSize, j * elementSize));
         }
     }
+    //shuffle once at beginning in order to not get fish scale effect
+    shuffleArray(elements);
 }
 
 //draw all elements in list
 function drawElements() {
+    
+    //reset bool
+    scaleUnderZero = true;
+
+    //display elements and check for scale
     for (let i = 0; i < elements.length; i++) {
         let b = elements[i];
         b.draw();
+        
+        //are any elements overlapping?
+        if (b.scale >= 1) scaleUnderZero = false;
+    }
+
+    //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
+    //(because they are drawn on top of each other in the order of the array index)
+    if ((frameCount % 60 == 0) && (scaleUnderZero)) {
+        shuffleArray(elements);
+        console.log("shuffled");
     }
 }
 
@@ -53,5 +71,15 @@ function keyPressed() {
             let b = elements[i];
             b.state = 1;
         }
+    }
+}
+
+// Randomize array in-place using Durstenfeld shuffle algorithm
+function shuffleArray(array) {
+    for (var i = array.length - 1; i > 0; i--) {
+        var j = Math.floor(Math.random() * (i + 1));
+        var temp = array[i];
+        array[i] = array[j];
+        array[j] = temp;
     }
 }
