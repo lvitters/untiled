@@ -1,7 +1,7 @@
 var elements = [];
 var elementSize;
 var gap;
-var elementsPerRow = 50;
+var elementsPerRow = 10;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -37,5 +37,21 @@ function drawElements() {
     for (let i = 0; i < elements.length; i++) {
         let b = elements[i];
         b.draw();
+    }
+}
+
+//check key presses
+function keyPressed() {
+    if (key == "1") {
+        for (let i = 0; i < elements.length; i++) {
+            let b = elements[i];
+            b.state = 0;
+        }
+    }    
+    if (key == "2") {
+        for (let i = 0; i < elements.length; i++) {
+            let b = elements[i];
+            b.state = 1;
+        }
     }
 }
