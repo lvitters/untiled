@@ -19,7 +19,9 @@ function setup() {
 }
 
 function draw() {
-    if (frameCount % 60 ) background(0);
+    background(0);
+    switchShapes();
+    //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
     drawElements();
 }
@@ -55,6 +57,19 @@ function drawElements() {
     if ((frameCount % 60 == 0) && (!areOverlapping)) {
         shuffleArray(elements);
         console.log("shuffled");
+    }
+}
+
+//switch the shapes in time interval
+function switchShapes() {
+    if (frameCount % 600 == 0) {
+        for (let i = 0; i < elements.length; i++) {
+            let b = elements[i];
+            b.state++;
+            if (b.state > 1) {
+                b.state = 0;
+            }
+        }
     }
 }
 
