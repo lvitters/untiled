@@ -2,7 +2,7 @@ var elements = [];
 var elementSize;
 var gap;
 var elementsPerRow = 25;
-var scaleUnderZero = false;
+var areOverlapping = true;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -39,20 +39,20 @@ function pushElements() {
 function drawElements() {
     
     //reset bool
-    scaleUnderZero = true;
+    areOverlapping = false;
 
     //display elements and check for scale
     for (let i = 0; i < elements.length; i++) {
         let b = elements[i];
         b.draw();
         
-        //are any elements overlapping?
-        if (b.scale >= 1) scaleUnderZero = false;
+        //are any elements overlapping? (if the scale is over 1 and it is not only circles then they not overlapping)
+        if ((b.scale >= 1) || (b.state == 1)) areOverlapping = true;
     }
 
     //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
     //(because they are drawn on top of each other in the order of the array index)
-    if ((frameCount % 60 == 0) && (scaleUnderZero)) {
+    if ((frameCount % 60 == 0) && (!areOverlapping)) {
         shuffleArray(elements);
         console.log("shuffled");
     }

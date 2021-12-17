@@ -3,13 +3,20 @@ class Element {
 
     constructor(size, xPos, yPos) {
         
-        //size and position
-        this.size = size;
-        this.scale = 1;
-        this.scaleT = 0;
+        //position
         this.xPos = xPos;
         this.yPos = yPos;
         this.pos = createVector(this.xPos, this.yPos);
+
+        //size & scale
+        this.size = size;
+        this.scale = 1;
+        this.scaleT = 0;
+
+        //rotation
+        this.rotation = 0;
+        this.roT = 0;
+        this.isRotating = false;
         
         //color
         this.col;
@@ -37,6 +44,7 @@ class Element {
         push();
             translate(this.pos.x, this.pos.y);
             scale(this.scale);
+            if (this.isRotating) rotate(this.rotation);
             this.drawShapes();
         pop();
     }
@@ -54,6 +62,16 @@ class Element {
         //scale
         this.scaleT += random(.01);
         this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2);
+
+        //rotation
+        this.roT += random(.01);
+        this.rotation = map(noise(this.roT), 0, 1, 0, 10);
+        //if only circles are there, every 10 seconds, switch between rotating and not rotating
+        //(to hide the transition between rotation and no rotation)
+        if (this.state == 0 && frameCount % 600 == 0) {
+            this.isRotating = !this.isRotating;
+            console.log("rotating: " + this.isRotating);
+        }
     }
 
     initShapes() {
