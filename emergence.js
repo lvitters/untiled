@@ -1,10 +1,13 @@
 var elements = [];
 var elementSize;
 var gap;
-var elementsPerRow = 25;
+var elementsPerRow = 40;
 var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
+
+var bgHue;
+var bgT = random(100);
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -21,8 +24,10 @@ function setup() {
 }
 
 function draw() {
-    background(0);
+    computeBackground();
+    
     frameRate(60);
+    
     switchShapes();
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
@@ -85,6 +90,13 @@ function switchShapes() {
     //console.log(areMorphing);
 }
 
+//calculate background color
+function computeBackground() {
+    bgT += 0.001;
+    bgHue = map(noise(bgT, 0, 1, -40, 400));
+    background(color(bgHue, 100, 100));
+}
+
 //check key presses
 function keyPressed() {
     if (key == "1") {
@@ -101,7 +113,7 @@ function keyPressed() {
     }
 }
 
-// Randomize array in-place using Durstenfeld shuffle algorithm
+//randomize array in-place using Durstenfeld shuffle algorithm
 function shuffleArray(array) {
     for (var i = array.length - 1; i > 0; i--) {
         var j = Math.floor(Math.random() * (i + 1));
