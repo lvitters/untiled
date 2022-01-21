@@ -51,9 +51,9 @@ class Element {
 
     compute() {
         //color
-        this.hT += random(.01);
-        this.sT += random(.01);
-        this.bT += random(.01);
+        this.hT += random(.001, .01);
+        this.sT += random(.001, .01);
+        this.bT += random(.001, .01);
         this.hue = map(noise(this.hT), 0, 1, -60, 420);
         this.sat = map(noise(this.sT), 0, 1, 50, 100);
         this.bri = map(noise(this.bT), 0, 1, 50, 100);
