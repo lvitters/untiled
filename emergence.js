@@ -6,14 +6,21 @@ var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
 var mode = 1;
+var lerpTime = 180;
+
+//background color lerping
 var bgColor = 360;
 var bgColorTarget;
 var bgLerpCount = 0;
-var lerpTime = 180;
+
+//alpha lerping
+var alphaFill;
+var alphaFillTarget;
+var alphaFillLerpCount;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
-    colorMode(HSB, 360, 100, 100);
+    colorMode(HSB, 360, 100, 100, 100);
     rectMode(CENTER);
 
     //determine size of single element
@@ -32,8 +39,12 @@ function draw() {
     frameRate(60);
     
     switchShapes();
+
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
+    
+    lerpAlphaFill();
+
     drawElements();
 }
 
@@ -95,7 +106,7 @@ function switchShapes() {
 
 //change background color in small steps 
 function lerpBackground() {
-    if (mode == 1) {
+    if (mode <= 2) {
         bgColorTarget = 360;
     } else {
         bgColorTarget = 0;
@@ -105,10 +116,29 @@ function lerpBackground() {
         bgLerpCount++;
         let amt = bgLerpCount/lerpTime;
         var lerped = lerp(bgColor, bgColorTarget, amt);
-        bgColor = floor(lerped);
+        bgColor = floor(lerped) + 1;
     } else {
         bgLerpCount = 0;
         bgColor = bgColorTarget;
+    }
+}
+
+//change alpha(transparency) of fill color in small steps
+function lerpAlphaFill() {
+    if (mode <= 2) {
+        alphaFillTarget = 0;
+    } else {
+        alphaFillTarget = 100;
+    }
+
+    if (alphaFill != alphaFillTarget && alphaFillLerpCount < lerpTime) {
+        alphaFillLerpCount++;
+        let amt = alphaFillLerpCount/lerpTime;
+        var lerped = lerp(alphaFill, alphaFillTarget, amt);
+        alphaFill = floor(lerped);
+    } else {
+        alphaFillLerpCount = 0;
+        alphaFill = alphaFillTarget;
     }
 }
 

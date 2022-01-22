@@ -19,7 +19,8 @@ class Element {
         this.isRotating = false;
         
         //color
-        this.col;
+        this.fillCol;
+        this.strokeCol;
         this.hue;
         this.sat;
         this.bri;
@@ -45,27 +46,26 @@ class Element {
         this.compute();
 
         if (mode == 1) {
-            noFill();
+            fill(this.fillCol);
             strokeWeight(this.strokeW);
             stroke(0);
         } else if (mode == 2){
-            noFill();
+            fill(this.fillCol);
             strokeWeight(this.strokeW);
-            stroke(this.col);  
+            stroke(this.strokeCol);  
         } else if (mode == 3){
-            fill(this.col);
+            fill(this.fillCol);
             strokeWeight(this.strokeW);
             stroke(0);
         } else if (mode == 4) {
-            fill(this.col);
+            fill(this.fillCol);
             noStroke();
         }
-
         push();
             translate(this.pos.x, this.pos.y);
             scale(this.scale);
             if (this.isRotating) rotate(this.rotation);
-            this.drawShapes();
+            this.drawShape();
         pop();
     }
 
@@ -77,7 +77,10 @@ class Element {
         this.hue = map(noise(this.hT), 0, 1, -60, 420);
         this.sat = map(noise(this.sT), 0, 1, 50, 100);
         this.bri = map(noise(this.bT), 0, 1, 50, 100);
-        this.col = color(this.hue, this.sat, this.bri);
+
+        //apply
+        this.fillCol = color(this.hue, this.sat, this.bri, alphaFill);
+        this.strokeCol = color(this.hue, this.sat, this.bri, 100 - alphaFill);
 
         //stroke
         this.strT = .01;
@@ -129,7 +132,7 @@ class Element {
         }
     }
 
-    drawShapes() {
+    drawShape() {
         //look at each vertex
         for (let i = 0; i < this.circle.length; i++) {
             let v1;
