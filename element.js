@@ -17,9 +17,6 @@ class Element {
         this.rotation = 0;
         this.roT = 0;
         this.isRotating = false;
-
-        this.fromColor = color(218, 165, 32);
-        this.toColor = color(72, 61, 139);
         
         //color
         this.col;

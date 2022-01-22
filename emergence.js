@@ -6,6 +6,10 @@ var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
 var mode = 1;
+var bgColor = 360;
+var bgColorTarget;
+var bgLerpCount = 0;
+var lerpTime = 180;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -22,8 +26,8 @@ function setup() {
 }
 
 function draw() {
-    if (mode >= 2 && mode <= 4) background(0);
-    else background(360);
+    lerpBackground();
+    background(bgColor);
     
     frameRate(60);
     
@@ -87,6 +91,25 @@ function switchShapes() {
         areMorphing = false;
     }
     //console.log(areMorphing);
+}
+
+//change background color in small steps 
+function lerpBackground() {
+    if (mode == 1) {
+        bgColorTarget = 360;
+    } else {
+        bgColorTarget = 0;
+    }
+
+    if (bgColor != bgColorTarget && bgLerpCount < lerpTime) {
+        bgLerpCount++;
+        let amt = bgLerpCount/lerpTime;
+        var lerped = lerp(bgColor, bgColorTarget, amt);
+        bgColor = floor(lerped);
+    } else {
+        bgLerpCount = 0;
+        bgColor = bgColorTarget;
+    }
 }
 
 //check key presses
