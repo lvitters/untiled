@@ -5,6 +5,7 @@ var elementsPerRow = 40;
 var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
+var mode = 1;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -21,7 +22,8 @@ function setup() {
 }
 
 function draw() {
-    background(0);
+    if (mode >= 2 && mode <= 4) background(0);
+    else background(360);
     
     frameRate(60);
     
@@ -33,8 +35,8 @@ function draw() {
 
 //push elements to list
 function pushElements() {
-    for (let i = 0; i < (windowWidth / elementSize); i++) {
-        for (let j = 0; j < (windowHeight / elementSize); j++) {
+    for (let i = -1; i < (windowWidth / elementSize) + 1; i++) {
+        for (let j = -1; j < (windowHeight / elementSize) + 1; j++) {
             elements.push(new Element(elementSize, i * elementSize, j * elementSize));
         }
     }
@@ -100,6 +102,12 @@ function keyPressed() {
             let b = elements[i];
             b.state = 1;
         }
+    }
+    //cycle through modes
+    if (keyCode == 32) {
+        if (mode < 4) mode += 1;
+        else mode = 1;
+        console.log(mode);
     }
 }
 

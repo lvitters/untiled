@@ -27,6 +27,10 @@ class Element {
         this.sT = random(100); //saturation
         this.bT = random(100); //brightness
 
+        //stroke
+        this.strokeW;
+        this.strT;
+
         //shape morphing
         this.circle = [];
         this.square = [];
@@ -39,8 +43,24 @@ class Element {
     //draw single element
     draw() {
         this.compute();
-        fill(this.col);
-        noStroke();
+
+        if (mode == 1) {
+            noFill();
+            strokeWeight(this.strokeW);
+            stroke(0);
+        } else if (mode == 2){
+            noFill();
+            strokeWeight(this.strokeW);
+            stroke(this.col);  
+        } else if (mode == 3){
+            fill(this.col);
+            strokeWeight(this.strokeW);
+            stroke(0);
+        } else if (mode == 4) {
+            fill(this.col);
+            noStroke();
+        }
+
         push();
             translate(this.pos.x, this.pos.y);
             scale(this.scale);
@@ -58,6 +78,10 @@ class Element {
         this.sat = map(noise(this.sT), 0, 1, 50, 100);
         this.bri = map(noise(this.bT), 0, 1, 50, 100);
         this.col = color(this.hue, this.sat, this.bri);
+
+        //stroke
+        this.strT = random(.003, .03);
+        this.strokeW = map(noise(this.strT), 0, 1, 1, 50);
 
         //scale
         this.scaleT += random(.01);
