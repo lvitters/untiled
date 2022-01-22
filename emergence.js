@@ -6,17 +6,27 @@ var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
 var mode = 1;
-var lerpTime = 180;
+var lerpTime = 300;
 
 //background color lerping
 var bgColor = 360;
 var bgColorTarget;
 var bgLerpCount = 0;
 
-//alpha lerping
-var alphaFill;
-var alphaFillTarget;
-var alphaFillLerpCount;
+//fill color alpha lerping
+var fillAlpha;
+var fillAlphaTarget;
+var fillAlphaLerpCount;
+
+//stroke color brightness lerping
+var strokeBrightness;
+var strokeBrightnessTarget;
+var strokeBrightnessLerpCount;
+
+//stroke color alpha lerping
+var strokeAlpha;
+var strokeAlphaTarget;
+var strokeAlphaLerpCount;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
@@ -43,7 +53,10 @@ function draw() {
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
     
-    lerpAlphaFill();
+    //lerp stuff
+    lerpFillAlpha();
+    lerpStrokeBrightness();
+    lerpStrokeAlpha();
 
     drawElements();
 }
@@ -124,21 +137,59 @@ function lerpBackground() {
 }
 
 //change alpha(transparency) of fill color in small steps
-function lerpAlphaFill() {
+function lerpFillAlpha() {
     if (mode <= 2) {
-        alphaFillTarget = 0;
+        fillAlphaTarget = 0;
     } else {
-        alphaFillTarget = 100;
+        fillAlphaTarget = 100;
     }
 
-    if (alphaFill != alphaFillTarget && alphaFillLerpCount < lerpTime) {
-        alphaFillLerpCount++;
-        let amt = alphaFillLerpCount/lerpTime;
-        var lerped = lerp(alphaFill, alphaFillTarget, amt);
-        alphaFill = floor(lerped);
+    if (fillAlpha != fillAlphaTarget && fillAlphaLerpCount < lerpTime) {
+        fillAlphaLerpCount++;
+        let amt = fillAlphaLerpCount/lerpTime;
+        var lerped = lerp(fillAlpha, fillAlphaTarget, amt);
+        fillAlpha = floor(lerped);
     } else {
-        alphaFillLerpCount = 0;
-        alphaFill = alphaFillTarget;
+        fillAlphaLerpCount = 0;
+        fillAlpha = fillAlphaTarget;
+    }
+}
+
+//change brightness(how black or "colored-ness") of fill color in small steps
+function lerpStrokeBrightness() {
+    if (mode == 2) {
+        strokeBrightnessTarget = 100;
+    } else {
+        strokeBrightnessTarget = 0;
+    }
+
+    if (strokeBrightness != strokeBrightnessTarget && strokeBrightnessLerpCount < lerpTime) {
+        strokeBrightnessLerpCount++;
+        let amt = strokeBrightnessLerpCount/lerpTime;
+        var lerped = lerp(strokeBrightness, strokeBrightnessTarget, amt);
+        strokeBrightness = floor(lerped);
+    } else {
+        strokeBrightnessLerpCount = 0;
+        strokeBrightness = strokeBrightnessTarget;
+    }
+}
+
+//change brightness(how black or "colored-ness") of fill color in small steps
+function lerpStrokeAlpha() {
+    if (mode == 4) {
+        strokeAlphaTarget = 0;
+    } else {
+        strokeAlphaTarget = 100;
+    }
+
+    if (strokeAlpha != strokeAlphaTarget && strokeAlphaLerpCount < lerpTime) {
+        strokeAlphaLerpCount++;
+        let amt = strokeAlphaLerpCount/lerpTime;
+        var lerped = lerp(strokeAlpha, strokeAlphaTarget, amt);
+        strokeAlpha = floor(lerped);
+    } else {
+        strokeAlphaLerpCount = 0;
+        strokeAlpha = strokeAlphaTarget;
     }
 }
 

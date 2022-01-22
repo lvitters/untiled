@@ -45,22 +45,10 @@ class Element {
     draw() {
         this.compute();
 
-        if (mode == 1) {
-            fill(this.fillCol);
-            strokeWeight(this.strokeW);
-            stroke(0);
-        } else if (mode == 2){
-            fill(this.fillCol);
-            strokeWeight(this.strokeW);
-            stroke(this.strokeCol);  
-        } else if (mode == 3){
-            fill(this.fillCol);
-            strokeWeight(this.strokeW);
-            stroke(0);
-        } else if (mode == 4) {
-            fill(this.fillCol);
-            noStroke();
-        }
+        fill(this.fillCol);
+        strokeWeight(this.strokeW);
+        stroke(this.strokeCol);
+
         push();
             translate(this.pos.x, this.pos.y);
             scale(this.scale);
@@ -79,8 +67,8 @@ class Element {
         this.bri = map(noise(this.bT), 0, 1, 50, 100);
 
         //apply
-        this.fillCol = color(this.hue, this.sat, this.bri, alphaFill);
-        this.strokeCol = color(this.hue, this.sat, this.bri, 100 - alphaFill);
+        this.fillCol = color(this.hue, this.sat, this.bri, fillAlpha);
+        this.strokeCol = color(this.hue, this.sat, strokeBrightness, strokeAlpha);
 
         //stroke
         this.strT = .01;
