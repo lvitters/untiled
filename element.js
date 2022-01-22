@@ -17,6 +17,9 @@ class Element {
         this.rotation = 0;
         this.roT = 0;
         this.isRotating = false;
+
+        this.fromColor = color(218, 165, 32);
+        this.toColor = color(72, 61, 139);
         
         //color
         this.col;
@@ -80,8 +83,8 @@ class Element {
         this.col = color(this.hue, this.sat, this.bri);
 
         //stroke
-        this.strT = random(.003, .03);
-        this.strokeW = map(noise(this.strT), 0, 1, 1, 50);
+        this.strT = .01;
+        this.strokeW = map(noise(this.strT), 0, 1, -10, 40);
 
         //scale
         this.scaleT += random(.01);
