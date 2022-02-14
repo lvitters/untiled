@@ -1,11 +1,12 @@
 //individual element
 class Element {
 
-    constructor(size, xPos, yPos) {
+    constructor(size, xPos, yPos, index) {
         
         //position
         this.xPos = xPos;
         this.yPos = yPos;
+        this.index = index;
         this.pos = createVector(this.xPos, this.yPos);
 
         //size & scale
@@ -24,15 +25,14 @@ class Element {
         this.hue;
         this.sat;
         this.bri;
-        this.hT = random(100);
-        this.sT = random(100);
-        this.bT = random(100);
+        this.hT = 0;
+        this.sT = 0;
 
         //shape morphing
         this.circle = [];
         this.square = [];
         this.morph = [];
-        this.state = 0;
+        this.state = 1;
 
         this.initShapes();
     }
@@ -51,38 +51,31 @@ class Element {
         push();
             translate(this.pos.x, this.pos.y);
             scale(this.scale);
-            if (this.isRotating) rotate(this.rotation);
+            rotate(this.rotation);
             this.drawShape();
         pop();
     }
 
     compute() {
         //color
-        this.hT += random(.001, .01);
-        this.sT += random(.001, .01);
-        this.bT += random(.001, .01);
-        this.hue = map(noise(this.hT), 0, 1, -60, 420);
-        this.sat = map(noise(this.sT), 0, 1, 50, 100);
-        this.bri = map(noise(this.bT), 0, 1, 50, 100);
+        this.hT += random(.0005, .005);
+        this.sT += random(.0005, .005);
+        this.hue = map(noise(this.hT), 0, 1, -60, 160);
+        this.sat = map(noise(this.sT), 0, 1, 20, 100);
 
         //apply
-        this.fillCol = color(this.hue, this.sat, this.bri, fillAlpha);
+        this.fillCol = color(this.hue, this.sat, fillBrightness, fillAlpha);
         this.strokeCol = color(this.hue, this.sat, strokeBrightness, strokeAlpha);
-
 
         //scale
         this.scaleT += random(.01);
-        this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2);
+        this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2.5);
 
         //rotation
-        this.roT += random(.01);
-        this.rotation = map(noise(this.roT), 0, 1, 0, 10);
-        //if only circles are there, every x seconds, if the shapes aren't currently morphing, switch between rotating and not rotating
-        //(to hide the transition between rotation and no rotation)
-        if (this.state == 0 && frameCount % 300 == 0 && areMorphing == false) {
-            this.isRotating = !this.isRotating;
-            //console.log("rotating: " + this.isRotating);
-        }
+        this.roT += random(.008);
+        if (this.isRotating) this.rotation = map(noise(this.roT), 0, 1, 0, 10);
+        else if (areRotating) this.rotation = globalRotation;
+        else this.rotation = 0;
     }
 
     //initialize the (two) possible shapes with vertices

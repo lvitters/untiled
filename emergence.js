@@ -1,48 +1,56 @@
+//grid
 var elements = [];
 var elementSize;
 var gap;
 var elementsPerRow = 40;
+
+//switch between modes / shapes
 var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
 var mode = 1;
-var lerpTime = 600;
-var strokeW;
-var strT;
+var nextEvent = 10; //init with 10 seconds
+var maxSwitchTime = 30; //in seconds
+
+//global stroke thickness
+var strokeW; //strokeWeight
+var strT = 0;   //strokeWeight noise value
+
+//global rotation
+var globalRotation = 0;
+var rotationMode = 0;
+var areRotating = false;
+
+//lerping
+var lerpCount;
+var lerpTime = 420;
 
 //background color lerping
 var bgColor = 360;
 var bgColorTarget;
-var bgLerpCount = 0;
 
 //fill color alpha lerping
-var fillAlpha;
+var fillAlpha = 0;
 var fillAlphaTarget;
-var fillAlphaLerpCount;
+
+//fill color brightness lerping
+var fillBrightness = 0;
+var fillBrightnessTarget;
 
 //stroke color brightness lerping
-var strokeBrightness;
+var strokeBrightness = 0;
 var strokeBrightnessTarget;
-var strokeBrightnessLerpCount;
 
 //stroke color alpha lerping
-var strokeAlpha;
+var strokeAlpha = 100;
 var strokeAlphaTarget;
-var strokeAlphaLerpCount;
 
 function setup() {
     createCanvas(windowWidth, windowHeight);
-    colorMode(HSB, 360, 100, 100, 100);
+    colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
 
-    //determine size of single element
-    elementSize = (windowWidth / elementsPerRow);
-
-    //determine size of gap
-    gap = - (elementSize / 5);
-
-    //init strokeWeight noise
-    strT = random(100);
+    buildGrid();
 
     pushElements();
 }
@@ -54,14 +62,25 @@ function draw() {
     
     switchShapes();
 
+    timedEvents();
+
+    applyModes();
+    applyRotationModes();
+
+    //console.log("bgColorTarget: " + bgColorTarget + "\n" + "fillAlphaTarget: " + fillAlphaTarget + "\n" +  "fillBrightnessTarget: " + fillBrightnessTarget + "\n" +  "strokeAlphaTarget: " + strokeAlphaTarget + "\n" +  "strokeBrightnessTarget: " + strokeBrightnessTarget);
+
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
-    
-    //lerp values
-    lerpBackground();
-    lerpFillAlpha();
-    lerpStrokeBrightness();
-    lerpStrokeAlpha();
+
+    //lerp color values to their targets
+    bgColor = lerpOverTime(bgColor, bgColorTarget);
+    fillAlpha = lerpOverTime(fillAlpha, fillAlphaTarget);
+    fillBrightness = lerpOverTime(fillBrightness, fillBrightnessTarget);
+    strokeAlpha = lerpOverTime(strokeAlpha, strokeAlphaTarget);
+    strokeBrightness = lerpOverTime(strokeBrightness, strokeBrightnessTarget);
+
+    //reset noise values for all elements, only when there is no color (to mask the change), try this every 30 seconds
+    if ((strokeBrightnessTarget == 0) && (fillBrightnessTarget == 0) && (frameCount % (60 * 30) == 0)) resetNoise();
 
     drawElements();
 }
@@ -70,7 +89,7 @@ function draw() {
 function pushElements() {
     for (let i = -1; i < (windowWidth / elementSize) + 1; i++) {
         for (let j = -1; j < (windowHeight / elementSize) + 1; j++) {
-            elements.push(new Element(elementSize, i * elementSize, j * elementSize));
+            elements.push(new Element(elementSize, i * elementSize, j * elementSize, elements.length));
         }
     }
     //shuffle once at beginning in order to not get fish scale effect
@@ -88,6 +107,9 @@ function drawElements() {
     strokeW = map(noise(this.strT), 0, 1, -10, 25);
     if (strokeW <= 2) strokeW = 2;
 
+    //TODO: maybe make this rotation also vary with noise?
+    globalRotation += .02;
+
     //display elements and check for scale
     for (let i = 0; i < elements.length; i++) {
         let b = elements[i];
@@ -97,12 +119,22 @@ function drawElements() {
         if ((b.scale >= 1) || (b.state == 1)) areOverlapping = true;
     }
 
+    //roation
     //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
     //(because they are drawn on top of each other in the order of the array index)
     if ((frameCount % 60 == 0) && (!areOverlapping)) {
         shuffleArray(elements);
         console.log("shuffled");
     }
+}
+
+//determine grid
+function buildGrid() {
+    //determine size of single element
+    elementSize = (windowWidth / elementsPerRow);
+
+    //determine size of gap
+    gap = - (elementSize / 5);
 }
 
 //switch the shapes in time interval
@@ -125,84 +157,171 @@ function switchShapes() {
     }
 }
 
-//change background color in small steps 
-function lerpBackground() {
-    //decide which modes have which target value
-    if (mode <= 2) {
-        bgColorTarget = 360;
-    } else {
-        bgColorTarget = 0;
+//change between modes and rotation modes after X seconds if some conditions are met
+function timedEvents() {
+    //modes
+    if (frameCount % (nextEvent * 60) == 0) {
+        randomMode();
+        nextEvent = floor(random(10, maxSwitchTime));
     }
 
-    if (bgColor != bgColorTarget && bgLerpCount < lerpTime) {
-        bgLerpCount++;
-        let amt = bgLerpCount/lerpTime;
-        var lerped = lerp(bgColor, bgColorTarget, amt);
-        bgColor = floor(lerped) + 1;
-    } else {
-        bgLerpCount = 0;
-        bgColor = bgColorTarget;
+    //rotation modes
+    //if only circles are there, every x seconds, if the shapes aren't currently morphing, switch between rotation modes
+    //(to hide the transition between rotation and no rotation)
+    if (elements[0].state == 0 && frameCount % 300 == 0 && areMorphing == false) {
+        randomRotationMode();
     }
 }
 
-//change alpha(transparency) of fill color in small steps
-function lerpFillAlpha() {
-    //decide which modes have which target value
-    if (mode <= 2) {
-        fillAlphaTarget = 0;
-    } else {
-        fillAlphaTarget = 100;
-    }
+//assign values depending on mode
+function applyModes() {
+    switch (mode) {
+        case 1:
+            bgColorTarget = 360;
+            fillAlphaTarget = 0;
+            fillBrightnessTarget = 0;
+            strokeAlphaTarget = 100;
+            strokeBrightnessTarget = 0;
+        break;
+        case 2:
+            bgColorTarget = 360;
+            fillAlphaTarget = 0;
+            fillBrightnessTarget = 0;
+            strokeAlphaTarget = 50;
+            strokeBrightnessTarget = 0;
+        break;
+        case 3:
+            bgColorTarget = 360;
+            fillAlphaTarget = 50;
+            fillBrightnessTarget = 0;
+            strokeAlphaTarget = 0;
+            strokeBrightnessTarget = 0;
+        break;
+        case 4:
+            bgColorTarget = 360;
+            fillAlphaTarget = 50;
+            fillBrightnessTarget = 100;
+            strokeAlphaTarget = 0;
+            strokeBrightnessTarget = 0;
+        break;
+        case 5:
+            bgColorTarget = 0;
+            fillAlphaTarget = 0;
+            fillBrightnessTarget = 0;
+            strokeAlphaTarget = 100;
+            strokeBrightnessTarget = 100;
+        break;
+        case 6:
+            bgColorTarget = 0;
+            fillAlphaTarget = 100;
+            fillBrightnessTarget = 100;
+            strokeAlphaTarget = 100;
+            strokeBrightnessTarget = 0;
+        break;
+        case 7:
+            bgColorTarget = 0;
+            fillAlphaTarget = 100;
+            fillBrightnessTarget = 100;
+            strokeAlphaTarget = 0;
+            strokeBrightnessTarget = 100;
+        break;
+        case 8:
+            bgColorTarget = 0;
+            fillAlphaTarget = 50;
+            fillBrightnessTarget = 100;
+            strokeAlphaTarget = 0;
+            strokeBrightnessTarget = 100;
+        break;
+        case 9:
+            bgColorTarget = 0;
+            fillAlphaTarget = 0;
+            fillBrightnessTarget = 100;
+            strokeAlphaTarget = 50;
+            strokeBrightnessTarget = 100;
+        break;
+        case 10:
+            bgColorTarget = 0;
+            fillAlphaTarget = 50;
+            fillBrightnessTarget = 100;
+            strokeAlphaTarget = 100;
+            strokeBrightnessTarget = 0;
+        break;
+    }     
+}
 
-    if (fillAlpha != fillAlphaTarget && fillAlphaLerpCount < lerpTime) {
-        fillAlphaLerpCount++;
-        let amt = fillAlphaLerpCount/lerpTime;
-        var lerped = lerp(fillAlpha, fillAlphaTarget, amt);
-        fillAlpha = floor(lerped);
-    } else {
-        fillAlphaLerpCount = 0;
-        fillAlpha = fillAlphaTarget;
+//go to next mode
+function nextMode() {
+    if (mode < 10) mode += 1;
+    else mode = 1;
+    console.log("mode: " + mode);
+}
+
+//go to random mode
+function randomMode() {
+    mode = floor(random(1, 11));
+    console.log("mode: " + mode);
+}
+
+//switch between no rotation, global rotation and individual rotation
+function applyRotationModes() {
+    switch (rotationMode) {
+        case 1:
+            areRotating = false;
+            for (let i = 0; i < elements.length; i++) {
+                let b = elements[i];
+                b.isRotating = false;
+            }
+            break;
+        break;
+        case 2:
+            areRotating = false;
+            for (let i = 0; i < elements.length; i++) {
+                let b = elements[i];
+                b.isRotating = true;
+            }
+            break;
+        break;
+        case 3:
+            areRotating = true;
+            for (let i = 0; i < elements.length; i++) {
+                let b = elements[i];
+                b.isRotating = false;
+            }
+            break;
+        break;
     }
 }
 
-//change brightness(how black or "colored-ness") of fill color in small steps
-function lerpStrokeBrightness() {
-    //decide which modes have which target value
-    if (mode == 2) {
-        strokeBrightnessTarget = 100;
-    } else {
-        strokeBrightnessTarget = 0;
-    }
-
-    if (strokeBrightness != strokeBrightnessTarget && strokeBrightnessLerpCount < lerpTime) {
-        strokeBrightnessLerpCount++;
-        let amt = strokeBrightnessLerpCount/lerpTime;
-        var lerped = lerp(strokeBrightness, strokeBrightnessTarget, amt);
-        strokeBrightness = floor(lerped);
-    } else {
-        strokeBrightnessLerpCount = 0;
-        strokeBrightness = strokeBrightnessTarget;
-    }
+//go to next rotation mode
+function nextRotationMode() {
+    if (rotationMode < 3) rotationMode += 1;
+    else rotationMode = 1;
+    console.log("rotationMode: " + rotationMode);
 }
 
-//change brightness(how black or "colored-ness") of fill color in small steps
-function lerpStrokeAlpha() {
-    //decide which modes have which target value
-    if (mode == 4) {
-        strokeAlphaTarget = 0;
-    } else {
-        strokeAlphaTarget = 100;
-    }
+//go to random rotation mode
+function randomRotationMode() {
+    rotationMode = floor(random(1, 4));
+    console.log("rotationMode: " + rotationMode);
+}
 
-    if (strokeAlpha != strokeAlphaTarget && strokeAlphaLerpCount < lerpTime) {
-        strokeAlphaLerpCount++;
-        let amt = strokeAlphaLerpCount/lerpTime;
-        var lerped = lerp(strokeAlpha, strokeAlphaTarget, amt);
-        strokeAlpha = floor(lerped);
+//TODO make this function work for all values
+function lerpOverTime(value, target) {
+    //console.log(lerpCount);
+    if (value != target && lerpCount < lerpTime) {
+        lerpCount++;
+        let amt = lerpCount/lerpTime;
+        let lerped = lerp(value, target, amt)
+        value = round(lerped, 0);
+
+        //keep lerp from "hanging" at the last digits
+        if (target > value) value += 1;
+        else if (target < value) value -= 1;
     } else {
-        strokeAlphaLerpCount = 0;
-        strokeAlpha = strokeAlphaTarget;
+        lerpCount = 0;
+        value = target;
     }
+    return value;
 }
 
 //check key presses
@@ -221,20 +340,59 @@ function keyPressed() {
             b.state = 1;
         }
     }
-    //cycle through modes
-    if (keyCode == 32) {
-        if (mode < 4) mode += 1;
-        else mode = 1;
-        console.log(mode);
+    //cycle through modes (n key)
+    if (keyCode == 78) {
+        nextMode();
+    }
+    //random modes (m key)
+    if (keyCode == 77) {
+        randomMode();
+    }
+    //cycle through rotation modes (b key)
+    if (keyCode == 66) {
+        nextRotationMode();
+    }
+    //reset noise
+    if (keyCode == 86) {
+        resetNoise();
+    }
+    //reset noise
+    if (keyCode == 67) {
+        shuffleArrayWithPattern(elements);
+    }
+}
+
+//reset noise time value for all elements
+function resetNoise() {
+    console.log("noise reset");
+    for(let i = 0; i < elements.length; i++) {
+        let b = elements[i];
+        b.hT = 0;
+        b.sT = 0;
     }
 }
 
 //randomize array in-place using Durstenfeld shuffle algorithm
 function shuffleArray(array) {
-    for (var i = array.length - 1; i > 0; i--) {
-        var j = Math.floor(Math.random() * (i + 1));
-        var temp = array[i];
+    for (let i = array.length - 1; i > 0; i--) {
+        let j = Math.floor(Math.random() * (i + 1));
+        let temp = array[i];
         array[i] = array[j];
         array[j] = temp;
+    }
+}
+
+//TODO shuffle array with some pattern? 
+function shuffleArrayWithPattern(array) {
+    console.log("shuffled with pattern");
+    for (let i = -1; i < (windowWidth / elementSize) + 1; i++) {
+        for (let j = -1; j < (windowHeight / elementSize) + 1; j++) {
+            let index = (i + j * elementsPerRow) * 4; 
+            if (index >= 40 && index <= 80) {
+                let temp = array[index];
+                array[index] = array[j];
+                array[j] = temp;
+            }
+        }
     }
 }
