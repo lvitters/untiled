@@ -61,7 +61,7 @@ class Element {
         this.hT += random(.0005, .005);
         this.sT += random(.0005, .005);
         this.hue = map(noise(this.hT), 0, 1, -60, 160);
-        this.sat = map(noise(this.sT), 0, 1, 20, 100);
+        this.sat = map(noise(this.sT), 0, 1, 10, 100);
 
         //apply
         this.fillCol = color(this.hue, this.sat, fillBrightness, fillAlpha);

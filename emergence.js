@@ -116,7 +116,12 @@ function drawElements() {
     //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
     //(because they are drawn on top of each other in the order of the array index)
     if ((frameCount % 60 == 0) && (!areOverlapping)) {
-        shuffleArrayRandomly(elements);
+        if (random(2) < 1) {
+            shuffleArrayRandomly(elements);
+        } else {
+            orderArrayByIndex(elements);
+        }
+        
     }
 }
 
@@ -297,7 +302,7 @@ function randomRotationMode() {
     console.log("rotationMode: " + rotationMode);
 }
 
-//TODO make this function work for all values
+//lerp value to target over time
 function lerpOverTime(value, target) {
     //console.log(lerpCount);
     if (value != target && lerpCount < lerpTime) {
@@ -336,6 +341,7 @@ function keyPressed() {
             b.state = 0;
         }
     }
+
     //squares    
     if (key == "2") {
         for (let i = 0; i < elements.length; i++) {
@@ -343,22 +349,27 @@ function keyPressed() {
             b.state = 1;
         }
     }
+
     //cycle through modes (n key)
     if (keyCode == 78) {
         nextMode();
     }
+
     //random modes (m key)
     if (keyCode == 77) {
         randomMode();
     }
+
     //cycle through rotation modes (b key)
     if (keyCode == 66) {
         nextRotationMode();
     }
+
     //reset noise
     if (keyCode == 86) {
         resetNoise();
     }
+
     //order array
     if (keyCode == 67) {
         orderArrayByIndex(elements);
@@ -368,6 +379,7 @@ function keyPressed() {
 //reset noise time value for all elements
 function resetNoise() {
     console.log("noise reset");
+    
     for(let i = 0; i < elements.length; i++) {
         let b = elements[i];
         b.hT = 0;
@@ -377,8 +389,8 @@ function resetNoise() {
 
 //randomize array in-place using Durstenfeld shuffle algorithm
 function shuffleArrayRandomly(array) {
-    console.log("shuffled");
-    
+    console.log("array shuffled");
+
     for (let i = array.length - 1; i > 0; i--) {
         let j = Math.floor(Math.random() * (i + 1));
         let temp = array[i];
@@ -389,8 +401,12 @@ function shuffleArrayRandomly(array) {
 
 //order array by index
 function orderArrayByIndex(array) {
-    console.log("ordered by index");
+    console.log("array ordered by index");
 
+
+}
+
+function orderArrayByIndexAscending() {
     let temp = [];
 
     for (let i = 0; i < array.length; i++) {
