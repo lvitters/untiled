@@ -86,7 +86,7 @@ function pushElements() {
         }
     }
     //shuffle once at beginning in order to not get fish scale effect
-    shuffleArray(elements);
+    shuffleArrayRandomly(elements);
 }
 
 //draw all elements in list
@@ -116,7 +116,7 @@ function drawElements() {
     //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
     //(because they are drawn on top of each other in the order of the array index)
     if ((frameCount % 60 == 0) && (!areOverlapping)) {
-        shuffleArray(elements);
+        shuffleArrayRandomly(elements);
     }
 }
 
@@ -359,9 +359,9 @@ function keyPressed() {
     if (keyCode == 86) {
         resetNoise();
     }
-    //TODO
+    //order array
     if (keyCode == 67) {
-        shuffleArrayWithPattern(elements);
+        orderArrayByIndex(elements);
     }
 }
 
@@ -376,7 +376,7 @@ function resetNoise() {
 }
 
 //randomize array in-place using Durstenfeld shuffle algorithm
-function shuffleArray(array) {
+function shuffleArrayRandomly(array) {
     console.log("shuffled");
     
     for (let i = array.length - 1; i > 0; i--) {
@@ -387,9 +387,9 @@ function shuffleArray(array) {
     }
 }
 
-//TODO shuffle array with some pattern? 
-function shuffleArrayWithPattern(array) {
-    console.log("shuffled with pattern");
+//order array by index
+function orderArrayByIndex(array) {
+    console.log("ordered by index");
 
     let temp = [];
 
