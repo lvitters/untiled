@@ -2,7 +2,7 @@
 var elements = [];
 var elementSize;
 var gap;
-var elementsPerRow = 40;
+var elementsPerRow = 30;
 
 //switch between modes / shapes
 var areOverlapping = true;
@@ -45,6 +45,9 @@ var strokeBrightnessTarget;
 var strokeAlpha = 100;
 var strokeAlphaTarget;
 
+//debug
+var debug = false;
+
 function setup() {
     createCanvas(windowWidth, windowHeight);
     colorMode(HSB, 100, 100, 100, 100);
@@ -57,7 +60,7 @@ function setup() {
 
 function draw() {
     background(bgColor);
-    
+
     frameRate(60);
     
     switchShapes();
@@ -76,6 +79,8 @@ function draw() {
     if ((strokeBrightnessTarget == 0) && (fillBrightnessTarget == 0) && (frameCount % (60 * 30) == 0)) resetNoise();
 
     drawElements();
+
+    if (debug) showDebug();
 }
 
 //push elements to list
@@ -374,6 +379,22 @@ function keyPressed() {
     if (keyCode == 67) {
         orderArrayByIndex(elements);
     }
+
+    //draw FPS
+    if (keyCode == 70) {
+        debug = !debug;
+    }
+}
+
+//render how many FPS the sketch is running at
+function showDebug() {
+    fill(255);
+    noStroke();
+    rect(20, 5, 100, 30);
+
+    fill(0, 100, 100);
+    textSize(20);
+    text("fps: " + floor(frameRate()), 0, 10);
 }
 
 //reset noise time value for all elements
@@ -399,14 +420,16 @@ function shuffleArrayRandomly(array) {
     }
 }
 
-//order array by index
+//order array by index / TODO: other orders
 function orderArrayByIndex(array) {
-    console.log("array ordered by index");
 
-
+    orderArrayByIndexAscending(array);
 }
 
-function orderArrayByIndexAscending() {
+//order array by index in ascending order
+function orderArrayByIndexAscending(array) {
+    console.log("array ordered by ascending index");
+    
     let temp = [];
 
     for (let i = 0; i < array.length; i++) {
