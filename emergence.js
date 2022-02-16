@@ -67,17 +67,10 @@ function draw() {
     applyModes();
     applyRotationModes();
 
-    //console.log("bgColorTarget: " + bgColorTarget + "\n" + "fillAlphaTarget: " + fillAlphaTarget + "\n" +  "fillBrightnessTarget: " + fillBrightnessTarget + "\n" +  "strokeAlphaTarget: " + strokeAlphaTarget + "\n" +  "strokeBrightnessTarget: " + strokeBrightnessTarget);
-
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
 
-    //lerp color values to their targets
-    bgColor = lerpOverTime(bgColor, bgColorTarget);
-    fillAlpha = lerpOverTime(fillAlpha, fillAlphaTarget);
-    fillBrightness = lerpOverTime(fillBrightness, fillBrightnessTarget);
-    strokeAlpha = lerpOverTime(strokeAlpha, strokeAlphaTarget);
-    strokeBrightness = lerpOverTime(strokeBrightness, strokeBrightnessTarget);
+    computeLerping();
 
     //reset noise values for all elements, only when there is no color (to mask the change), try this every 30 seconds
     if ((strokeBrightnessTarget == 0) && (fillBrightnessTarget == 0) && (frameCount % (60 * 30) == 0)) resetNoise();
@@ -124,7 +117,6 @@ function drawElements() {
     //(because they are drawn on top of each other in the order of the array index)
     if ((frameCount % 60 == 0) && (!areOverlapping)) {
         shuffleArray(elements);
-        console.log("shuffled");
     }
 }
 
@@ -324,6 +316,17 @@ function lerpOverTime(value, target) {
     return value;
 }
 
+//lerp color values to their targets
+function computeLerping() {
+    //console.log("bgColorTarget: " + bgColorTarget + "\n" + "fillAlphaTarget: " + fillAlphaTarget + "\n" +  "fillBrightnessTarget: " + fillBrightnessTarget + "\n" +  "strokeAlphaTarget: " + strokeAlphaTarget + "\n" +  "strokeBrightnessTarget: " + strokeBrightnessTarget);
+
+    bgColor = lerpOverTime(bgColor, bgColorTarget);
+    fillAlpha = lerpOverTime(fillAlpha, fillAlphaTarget);
+    fillBrightness = lerpOverTime(fillBrightness, fillBrightnessTarget);
+    strokeAlpha = lerpOverTime(strokeAlpha, strokeAlphaTarget);
+    strokeBrightness = lerpOverTime(strokeBrightness, strokeBrightnessTarget);    
+}
+
 //check key presses
 function keyPressed() {
     //circles
@@ -356,7 +359,7 @@ function keyPressed() {
     if (keyCode == 86) {
         resetNoise();
     }
-    //reset noise
+    //TODO
     if (keyCode == 67) {
         shuffleArrayWithPattern(elements);
     }
@@ -374,6 +377,8 @@ function resetNoise() {
 
 //randomize array in-place using Durstenfeld shuffle algorithm
 function shuffleArray(array) {
+    console.log("shuffled");
+    
     for (let i = array.length - 1; i > 0; i--) {
         let j = Math.floor(Math.random() * (i + 1));
         let temp = array[i];
@@ -385,14 +390,15 @@ function shuffleArray(array) {
 //TODO shuffle array with some pattern? 
 function shuffleArrayWithPattern(array) {
     console.log("shuffled with pattern");
-    for (let i = -1; i < (windowWidth / elementSize) + 1; i++) {
-        for (let j = -1; j < (windowHeight / elementSize) + 1; j++) {
-            let index = (i + j * elementsPerRow) * 4; 
-            if (index >= 40 && index <= 80) {
-                let temp = array[index];
-                array[index] = array[j];
-                array[j] = temp;
-            }
-        }
+
+    let temp = [];
+
+    for (let i = 0; i < array.length; i++) {
+        let b = array[i];
+        temp[b.index] = b;
+    }
+
+    for (let i = 0; i < temp.length; i++) {
+        array[i] = temp[i];
     }
 }
