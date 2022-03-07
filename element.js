@@ -58,8 +58,8 @@ class Element {
 
     compute() {
         //color
-        this.hT += random(.0005, .005);
-        this.sT += random(.0005, .005);
+        this.hT += Math.random() * (.005 - .0005) + .0005; //use JS native random function for performance
+        this.sT += Math.random() * (.005 - .0005) + .0005; //use JS native random function for performance
         this.hue = map(noise(this.hT), 0, 1, -60, 160);
         this.sat = map(noise(this.sT), 0, 1, 10, 100);
 
@@ -68,11 +68,11 @@ class Element {
         this.strokeCol = color(this.hue, this.sat, strokeBrightness, strokeAlpha);
 
         //scale
-        this.scaleT += random(.01);
+        this.scaleT += Math.random() * .005; //use JS native random function for performance
         this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2.5);
 
         //rotation
-        this.roT += random(.008);
+        this.roT += Math.random() * .008; //use JS native random function for performance
         if (this.isRotating) this.rotation = map(noise(this.roT), 0, 1, 0, 10);
         else if (areRotating) this.rotation = globalRotation;
         else this.rotation = 0;

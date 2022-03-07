@@ -1,3 +1,5 @@
+p5.disableFriendlyErrors = true; // disables FES for better performance
+
 //grid
 var elements = [];
 var elementSize;
@@ -10,7 +12,7 @@ var areMorphing = false;
 var morphCounter = 0;
 var mode = 1;
 var nextEvent = 10; //init with 10 seconds
-var maxSwitchTime = 30; //in seconds
+const maxSwitchTime = 30; //in seconds
 
 //global stroke thickness
 var strokeW; //strokeWeight
@@ -23,7 +25,7 @@ var areRotating = false;
 
 //lerping
 var lerpCount;
-var lerpTime = 420;
+const lerpTime = 420;
 
 //background color lerping
 var bgColor = 360;
@@ -101,7 +103,7 @@ function drawElements() {
     areOverlapping = false;
 
     //change strokeWeight globally with noise
-    strT += random(.0005, .005);
+    strT += Math.random() * (.005 - .0005) + .0005; //use JS native random function for performance
     strokeW = map(noise(this.strT), 0, 1, -10, 25);
     if (strokeW <= 2) strokeW = 2;
 
@@ -117,16 +119,11 @@ function drawElements() {
         if ((b.scale >= 1) || (b.state == 1)) areOverlapping = true;
     }
 
-    //roation
+    //rotation
     //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
     //(because they are drawn on top of each other in the order of the array index)
     if ((frameCount % 60 == 0) && (!areOverlapping)) {
-        if (random(2) < 1) {
-            shuffleArrayRandomly(elements);
-        } else {
-            orderArrayByIndex(elements);
-        }
-        
+        shuffleArrayRandomly(elements);
     }
 }
 
@@ -375,9 +372,9 @@ function keyPressed() {
         resetNoise();
     }
 
-    //order array
+    //order array by ascending index
     if (keyCode == 67) {
-        orderArrayByIndex(elements);
+        orderArrayByAscendingIndex(elements);
     }
 
     //draw FPS
@@ -390,7 +387,7 @@ function keyPressed() {
 function showDebug() {
     fill(255);
     noStroke();
-    rect(20, 5, 100, 30);
+    rect(30, 5, 60, 30);
 
     fill(0, 100, 100);
     textSize(20);
@@ -420,14 +417,8 @@ function shuffleArrayRandomly(array) {
     }
 }
 
-//order array by index / TODO: other orders
-function orderArrayByIndex(array) {
-
-    orderArrayByIndexAscending(array);
-}
-
 //order array by index in ascending order
-function orderArrayByIndexAscending(array) {
+function orderArrayByAscendingIndex(array) {
     console.log("array ordered by ascending index");
     
     let temp = [];
