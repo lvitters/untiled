@@ -4,7 +4,7 @@ p5.disableFriendlyErrors = true; // disables FES for better performance
 var elements = [];
 var elementSize;
 var gap;
-var elementsPerRow = 30;
+var elementsPerRow = 20;
 
 //switch between modes / shapes
 var areOverlapping = true;
@@ -25,7 +25,7 @@ var areRotating = false;
 
 //lerping
 var lerpCount;
-const lerpTime = 420;
+const lerpTime = 480;   //in frames
 
 //background color lerping
 var bgColor = 360;
@@ -51,10 +51,10 @@ var strokeAlphaTarget;
 var debug = false;
 
 function setup() {
-    createCanvas(windowWidth, windowHeight);
+    createCanvas(1000, 1000);       //limit for performance
     colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
-
+    frameRate(60);
     buildGrid();
 
     pushElements();
@@ -62,8 +62,6 @@ function setup() {
 
 function draw() {
     background(bgColor);
-
-    frameRate(60);
     
     switchShapes();
 
@@ -87,9 +85,9 @@ function draw() {
 
 //push elements to list
 function pushElements() {
-    for (let i = -1; i < (windowWidth / elementSize) + 1; i++) {
-        for (let j = -1; j < (windowHeight / elementSize) + 1; j++) {
-            elements.push(new Element(elementSize, i * elementSize, j * elementSize, elements.length));
+    for (let i = -1; i < (width / elementSize) + 1; i++) {
+        for (let j = -1; j < (height / elementSize) + 1; j++) {
+            elements.push(new Element(elementSize, i * elementSize, (j * elementSize), elements.length));
         }
     }
     //shuffle once at beginning in order to not get fish scale effect
@@ -115,8 +113,8 @@ function drawElements() {
         let b = elements[i];
         b.draw();
         
-        //are any elements overlapping? (if the scale is over 1 and it is not only circles then they not overlapping)
-        if ((b.scale >= 1) || (b.state == 1)) areOverlapping = true;
+        //are any elements overlapping? (if the scale is over 1 and it is not only circles then they not overlapping); only set areOverlapping to true if it is false for performance
+        if (((b.scale >= 1) || (b.state == 1)) && areOverlapping == false) areOverlapping = true;
     }
 
     //rotation
@@ -130,7 +128,7 @@ function drawElements() {
 //determine grid
 function buildGrid() {
     //determine size of single element
-    elementSize = (windowWidth / elementsPerRow);
+    elementSize = (width / elementsPerRow);
 
     //determine size of gap
     gap = - (elementSize / 5);

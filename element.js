@@ -4,10 +4,8 @@ class Element {
     constructor(size, xPos, yPos, index) {
         
         //position
-        this.xPos = xPos;
-        this.yPos = yPos;
         this.index = index;
-        this.pos = createVector(this.xPos, this.yPos);
+        this.pos = createVector(xPos, yPos);
 
         //size & scale
         this.size = size;
