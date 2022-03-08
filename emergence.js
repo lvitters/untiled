@@ -323,7 +323,7 @@ function nextRotationMode() {
 
 //go to random rotation mode and apply
 function randomRotationMode() {
-    rotationMode = floor(random(5));
+    rotationMode = floor(random(1, 6));
     console.log("rotationMode: " + rotationMode);
     applyRotationMode();
 }
