@@ -20,8 +20,9 @@ var strT = 0;   //strokeWeight noise value
 
 //global rotation
 var globalRotation = 0;
-var rotationMode = 0;
+var rotationMode = 1;
 var areRotating = false;
+var areRotatingRandomDirections = false;
 
 //lerping
 var lerpCount;
@@ -58,6 +59,8 @@ function setup() {
     buildGrid();
 
     pushElements();
+    applyMode();
+    applyRotationMode();
 }
 
 function draw() {
@@ -66,9 +69,6 @@ function draw() {
     switchShapes();
 
     timedEvents();
-
-    applyModes();
-    applyRotationModes();
 
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
@@ -171,7 +171,7 @@ function timedEvents() {
 }
 
 //assign values depending on mode
-function applyModes() {
+function applyMode() {
     switch (mode) {
         case 1:
             bgColorTarget = 360;
@@ -251,16 +251,20 @@ function nextMode() {
     if (mode < 10) mode += 1;
     else mode = 1;
     console.log("mode: " + mode);
+
+    applyMode();
 }
 
 //go to random mode
 function randomMode() {
     mode = floor(random(1, 11));
     console.log("mode: " + mode);
+
+    applyMode();
 }
 
 //switch between no rotation, global rotation and individual rotation
-function applyRotationModes() {
+function applyRotationMode() {
     switch (rotationMode) {
         case 1:
             areRotating = false;
@@ -283,23 +287,45 @@ function applyRotationModes() {
             for (let i = 0; i < elements.length; i++) {
                 let b = elements[i];
                 b.isRotating = false;
+                b.rotatingRight = true;
+            }
+            break;
+        break;
+        case 4:
+            areRotating = true;
+            for (let i = 0; i < elements.length; i++) {
+                let b = elements[i];
+                b.isRotating = false;
+                b.rotatingRight = false;
+            }
+            break;
+        break;
+        case 5:
+            areRotating = true;
+            for (let i = 0; i < elements.length; i++) {
+                let b = elements[i];
+                b.isRotating = false;
+                if (random(2) < 1) b.rotatingRight = false;
+                else b.rotatingRight = true;
             }
             break;
         break;
     }
 }
 
-//go to next rotation mode
+//go to next rotation mode and apply
 function nextRotationMode() {
-    if (rotationMode < 3) rotationMode += 1;
+    if (rotationMode < 5) rotationMode += 1;
     else rotationMode = 1;
     console.log("rotationMode: " + rotationMode);
+    applyRotationMode();
 }
 
-//go to random rotation mode
+//go to random rotation mode and apply
 function randomRotationMode() {
-    rotationMode = floor(random(1, 4));
+    rotationMode = floor(random(5));
     console.log("rotationMode: " + rotationMode);
+    applyRotationMode();
 }
 
 //lerp value to target over time

@@ -72,7 +72,8 @@ class Element {
         //rotation
         this.roT += Math.random() * .008; //use JS native random function for performance
         if (this.isRotating) this.rotation = map(noise(this.roT), 0, 1, 0, 10);
-        else if (areRotating) this.rotation = globalRotation;
+        else if (areRotating && this.rotatingRight) this.rotation = globalRotation;
+        else if (areRotating && !this.rotatingRight) this.rotation = -globalRotation;
         else this.rotation = 0;
     }
 
