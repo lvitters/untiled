@@ -62,7 +62,7 @@ function setup() {
     createCanvas(limitedWidth, limitedHeight);       //limit for performance
     colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
-    frameRate(30);
+    frameRate(60);
     buildGrid();
 
     pushElements();
@@ -198,10 +198,9 @@ function timedEvents() {
 
 //lerp value to target over time
 function lerpOverTime(value, target) {
-    //console.log(lerpCount);
     if (value != target && lerpCount < lerpTime) {
         lerpCount++;
-        let amt = lerpCount/lerpTime;
+        let amt = lerpCount / lerpTime;
         let lerped = lerp(value, target, amt)
         value = round(lerped, 0);
 
