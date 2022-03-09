@@ -113,7 +113,7 @@ class Element {
         //look at each vertex
         for (let i = 0; i < this.circle.length; i++) {
             let v1;
-            //are we lerping to the circle or square?
+            //are we lerping to the circle or the square?
             if (this.state == 0) {
                 v1 = this.circle[i];
             } else if (this.state == 1) {

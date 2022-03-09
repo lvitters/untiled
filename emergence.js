@@ -10,9 +10,14 @@ var elementsPerRow = 20;
 var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
+var morphTime = 180;
 var mode = 1;
-var nextEvent = 10; //init with 10 seconds
+var nextModeSwitch = 10; //init with 10 seconds
+var modeSwitchCounter = 0;
+var nextShapeSwitch = 10; //init with 10 seconds
+var shapeSwitchCounter = 0;
 const maxSwitchTime = 30; //in seconds
+
 
 //global stroke thickness
 var strokeW; //strokeWeight
@@ -65,10 +70,10 @@ function setup() {
 
 function draw() {
     background(bgColor);
-    
-    switchShapes();
 
     timedEvents();
+
+    incMorphCounter();
 
     //translate elements to middle of their position in grid
     translate(elementSize/2, elementSize/2);
@@ -116,13 +121,6 @@ function drawElements() {
         //are any elements overlapping? (if the scale is over 1 and it is not only circles then they not overlapping); only set areOverlapping to true if it is false for performance
         if (((b.scale >= 1) || (b.state == 1)) && areOverlapping == false) areOverlapping = true;
     }
-
-    //rotation
-    //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
-    //(because they are drawn on top of each other in the order of the array index)
-    if ((frameCount % 60 == 0) && (!areOverlapping)) {
-        shuffleArrayRandomly(elements);
-    }
 }
 
 //determine grid
@@ -136,19 +134,23 @@ function buildGrid() {
 
 //switch the shapes in time interval
 function switchShapes() {
-    if (frameCount % 600 == 0) {
-        areMorphing = true;
-        for (let i = 0; i < elements.length; i++) {
-            let b = elements[i];
-            b.state++;
-            if (b.state > 1) {
-                b.state = 0;
-            }
+    areMorphing = true;
+    if (elements[0].state == 1) console.log("circles");
+    else console.log("squares");
+    for (let i = 0; i < elements.length; i++) {
+        let b = elements[i];
+        b.state++;
+        if (b.state > 1) {
+            b.state = 0;
         }
     }
+}
+
+//increment counter to check if shapes are morphing or not (for rotationMode switching)
+function incMorphCounter() {
     //increment counter and reset after 3 seconds (180 frames)
     morphCounter++;
-    if (morphCounter > 180) {
+    if (morphCounter > morphTime) {
         morphCounter = 0;
         areMorphing = false;
     }
@@ -156,18 +158,70 @@ function switchShapes() {
 
 //change between modes and rotation modes after X seconds if some conditions are met
 function timedEvents() {
+    modeSwitchCounter++;
+    shapeSwitchCounter++;
+
     //modes
-    if (frameCount % (nextEvent * 60) == 0) {
+    if (modeSwitchCounter % (nextModeSwitch * 60) == 0) {
         randomMode();
-        nextEvent = floor(random(10, maxSwitchTime));
+        nextModeSwitch = floor(random(10, maxSwitchTime));
+        modeSwitchCounter = 0;
+
+        //console.log("next mode switch: + nextModeSwitch")
+    }
+
+    //shapes
+    if (shapeSwitchCounter % (nextShapeSwitch * 60) == 0) {
+        switchShapes();
+        if (elements[0].state == 1) nextShapeSwitch = floor(random(10, maxSwitchTime));
+        else nextShapeSwitch = floor(random(10, maxSwitchTime/2))     //circles should be there for less time than squares
+        shapeSwitchCounter = 0;
+
+        //console.log("next shape switch: " + nextShapeSwitch);
     }
 
     //rotation modes
     //if only circles are there, every x seconds, if the shapes aren't currently morphing, switch between rotation modes
     //(to hide the transition between rotation and no rotation)
-    if (elements[0].state == 0 && frameCount % 300 == 0 && areMorphing == false) {
+    if (elements[0].state == 0 && (frameCount % 300 == 0) && areMorphing == false) {
         randomRotationMode();
     }
+
+    //once every second, if no elements are overlapping, shuffle the elements so they will overlap differently 
+    //(because they are drawn on top of each other in the order of the array index)
+    if ((frameCount % 60 == 0) && (!areOverlapping)) {
+        shuffleArrayRandomly(elements);
+    }
+}
+
+//lerp value to target over time
+function lerpOverTime(value, target) {
+    //console.log(lerpCount);
+    if (value != target && lerpCount < lerpTime) {
+        lerpCount++;
+        let amt = lerpCount/lerpTime;
+        let lerped = lerp(value, target, amt)
+        value = round(lerped, 0);
+
+        //keep lerp from "hanging" at the last digits
+        if (target > value) value += 1;
+        else if (target < value) value -= 1;
+    } else {
+        lerpCount = 0;
+        value = target;
+    }
+    return value;
+}
+
+//lerp color values to their targets
+function computeLerping() {
+    //console.log("bgColorTarget: " + bgColorTarget + "\n" + "fillAlphaTarget: " + fillAlphaTarget + "\n" +  "fillBrightnessTarget: " + fillBrightnessTarget + "\n" +  "strokeAlphaTarget: " + strokeAlphaTarget + "\n" +  "strokeBrightnessTarget: " + strokeBrightnessTarget);
+
+    bgColor = lerpOverTime(bgColor, bgColorTarget);
+    fillAlpha = lerpOverTime(fillAlpha, fillAlphaTarget);
+    fillBrightness = lerpOverTime(fillBrightness, fillBrightnessTarget);
+    strokeAlpha = lerpOverTime(strokeAlpha, strokeAlphaTarget);
+    strokeBrightness = lerpOverTime(strokeBrightness, strokeBrightnessTarget);    
 }
 
 //assign values depending on mode
@@ -328,36 +382,6 @@ function randomRotationMode() {
     applyRotationMode();
 }
 
-//lerp value to target over time
-function lerpOverTime(value, target) {
-    //console.log(lerpCount);
-    if (value != target && lerpCount < lerpTime) {
-        lerpCount++;
-        let amt = lerpCount/lerpTime;
-        let lerped = lerp(value, target, amt)
-        value = round(lerped, 0);
-
-        //keep lerp from "hanging" at the last digits
-        if (target > value) value += 1;
-        else if (target < value) value -= 1;
-    } else {
-        lerpCount = 0;
-        value = target;
-    }
-    return value;
-}
-
-//lerp color values to their targets
-function computeLerping() {
-    //console.log("bgColorTarget: " + bgColorTarget + "\n" + "fillAlphaTarget: " + fillAlphaTarget + "\n" +  "fillBrightnessTarget: " + fillBrightnessTarget + "\n" +  "strokeAlphaTarget: " + strokeAlphaTarget + "\n" +  "strokeBrightnessTarget: " + strokeBrightnessTarget);
-
-    bgColor = lerpOverTime(bgColor, bgColorTarget);
-    fillAlpha = lerpOverTime(fillAlpha, fillAlphaTarget);
-    fillBrightness = lerpOverTime(fillBrightness, fillBrightnessTarget);
-    strokeAlpha = lerpOverTime(strokeAlpha, strokeAlphaTarget);
-    strokeBrightness = lerpOverTime(strokeBrightness, strokeBrightnessTarget);    
-}
-
 //check key presses
 function keyPressed() {
     //circles
@@ -441,7 +465,7 @@ function shuffleArrayRandomly(array) {
     }
 }
 
-//order array by index in ascending order
+//order array by index in ascending order (unused)
 function orderArrayByAscendingIndex(array) {
     console.log("array ordered by ascending index");
     
