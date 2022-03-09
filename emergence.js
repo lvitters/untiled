@@ -20,7 +20,6 @@ var nextShapeSwitch = 10; //init with 10 seconds
 var shapeSwitchCounter = 0;
 const maxSwitchTime = 30; //in seconds
 
-
 //global stroke thickness
 var strokeW; //strokeWeight
 var strT = 0;   //strokeWeight noise value
@@ -203,7 +202,7 @@ function lerpOverTime(value, target) {
         lerpCount++;
         let amt = lerpCount/lerpTime;
         let lerped = lerp(value, target, amt)
-        value = round(lerped, 0);
+        value = floor(lerped);
 
         //keep lerp from "hanging" at the last digits
         if (target > value) value += 1;
