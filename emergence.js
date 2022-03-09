@@ -38,22 +38,27 @@ const lerpTime = 480;   //in frames
 //background color lerping
 var bgColor = 360;
 var bgColorTarget;
+var bgLerpCount = 0;
 
 //fill color alpha lerping
 var fillAlpha = 0;
 var fillAlphaTarget;
+var fillAlphaLerpCount = 0;
 
 //fill color brightness lerping
 var fillBrightness = 0;
 var fillBrightnessTarget;
+var fillBrightnessLerpCount = 0;
 
 //stroke color brightness lerping
 var strokeBrightness = 0;
 var strokeBrightnessTarget;
+var strokeBrightnessLerpCount = 0;
 
 //stroke color alpha lerping
 var strokeAlpha = 100;
 var strokeAlphaTarget;
+var strokeAlphaLerpCount = 0;
 
 //debug
 var debug = false;
@@ -218,11 +223,104 @@ function lerpOverTime(value, target) {
 function computeLerping() {
     //console.log("bgColorTarget: " + bgColorTarget + "\n" + "fillAlphaTarget: " + fillAlphaTarget + "\n" +  "fillBrightnessTarget: " + fillBrightnessTarget + "\n" +  "strokeAlphaTarget: " + strokeAlphaTarget + "\n" +  "strokeBrightnessTarget: " + strokeBrightnessTarget);
 
+    /* 
     bgColor = lerpOverTime(bgColor, bgColorTarget);
     fillAlpha = lerpOverTime(fillAlpha, fillAlphaTarget);
     fillBrightness = lerpOverTime(fillBrightness, fillBrightnessTarget);
     strokeAlpha = lerpOverTime(strokeAlpha, strokeAlphaTarget);
-    strokeBrightness = lerpOverTime(strokeBrightness, strokeBrightnessTarget);    
+    strokeBrightness = lerpOverTime(strokeBrightness, strokeBrightnessTarget);
+    */
+
+    lerpBackground();
+    lerpFillAlpha();
+    lerpFillBrightness();
+    lerpStrokeBrightness();
+    lerpStrokeAlpha();
+}
+
+//change background color in small steps 
+function lerpBackground() {
+    if (bgColor != bgColorTarget && bgLerpCount < lerpTime) {
+        bgLerpCount++;
+        let amt = bgLerpCount/lerpTime;
+        let lerped = lerp(bgColor, bgColorTarget, amt)
+        bgColor = round(lerped, 0);
+
+        //keep lerp from "hanging" at the last digits
+        if (bgColorTarget > bgColor) bgColor += 1;
+        else if (bgColorTarget < bgColor) bgColor -= 1;
+    } else {
+        bgLerpCount = 0;
+        bgColor = bgColorTarget;
+    }
+}
+
+//change alpha(transparency) of fill color in small steps
+function lerpFillAlpha() {
+    if (fillAlpha != fillAlphaTarget && fillAlphaLerpCount < lerpTime) {
+        fillAlphaLerpCount++;
+        let amt = fillAlphaLerpCount/lerpTime;
+        let lerped = lerp(fillAlpha, fillAlphaTarget, amt);
+        fillAlpha = round(lerped, 0);
+
+        //keep lerp from "hanging" at the last digits
+        if (fillAlphaTarget > fillAlpha) fillAlpha += 1;
+        else if (fillAlphaTarget < fillAlpha) fillAlpha -= 1;
+    } else {
+        fillAlphaLerpCount = 0;
+        fillAlpha = fillAlphaTarget;
+    }
+}
+
+//change brightness of fill color in small steps
+function lerpFillBrightness() {
+    if (fillBrightness != fillBrightnessTarget && fillBrightnessLerpCount < lerpTime) {
+        fillBrightnessLerpCount++;
+        let amt = fillBrightnessLerpCount/lerpTime;
+        let lerped = lerp(fillBrightness, fillBrightnessTarget, amt);
+        fillBrightness = round(lerped, 0);
+
+        //keep lerp from "hanging" at the last digits
+        if (fillBrightnessTarget > fillBrightness) fillBrightness += 1;
+        else if (fillBrightnessTarget < fillBrightness) fillBrightness -= 1;
+    } else {
+        fillBrightnessLerpCount = 0;
+        fillBrightness = fillBrightnessTarget;
+    }
+}
+
+//change brightness of stroke color in small steps
+function lerpStrokeBrightness() {
+    if (strokeBrightness != strokeBrightnessTarget && strokeBrightnessLerpCount < lerpTime) {
+        strokeBrightnessLerpCount++;
+        let amt = strokeBrightnessLerpCount/lerpTime;
+        let lerped = lerp(strokeBrightness, strokeBrightnessTarget, amt);
+        strokeBrightness = round(lerped, 0);
+
+        //keep lerp from "hanging" at the last digits
+        if (strokeBrightnessTarget > strokeBrightness) strokeBrightness += 1;
+        else if (strokeBrightnessTarget < strokeBrightness) strokeBrightness -= 1;
+    } else {
+        strokeBrightnessLerpCount = 0;
+        strokeBrightness = strokeBrightnessTarget;
+    }
+}
+
+//change alpha(transparency) of stroke color in small steps
+function lerpStrokeAlpha() {
+    if (strokeAlpha != strokeAlphaTarget && strokeAlphaLerpCount < lerpTime) {
+        strokeAlphaLerpCount++;
+        let amt = strokeAlphaLerpCount/lerpTime;
+        let lerped = lerp(strokeAlpha, strokeAlphaTarget, amt);
+        strokeAlpha = round(lerped, 0);
+
+            //keep lerp from "hanging" at the last digits
+            if (strokeAlphaTarget > strokeAlpha) strokeAlpha += 1;
+            else if (strokeAlphaTarget < strokeAlpha) strokeAlpha -= 1;
+    } else {
+        strokeAlphaLerpCount = 0;
+        strokeAlpha = strokeAlphaTarget;
+    }
 }
 
 //assign values depending on mode
