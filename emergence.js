@@ -62,8 +62,9 @@ function setup() {
     colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
     frameRate(60);
-    buildGrid();
+    pixelDensity(1);    //limit for performance
 
+    buildGrid();
     pushElements();
     applyMode();
     applyRotationMode();
