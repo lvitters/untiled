@@ -1,5 +1,5 @@
-//individual element
-class Element {
+//individual tile
+class Tile {
 
     constructor(size, xPos, yPos, index) {
         
@@ -35,7 +35,7 @@ class Element {
         this.initShapes();
     }
 
-    //draw single element
+    //draw single tile
     draw() {
         //do calculations
         this.compute();
