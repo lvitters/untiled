@@ -73,7 +73,7 @@ function setup() {
 function draw() {
     background(bgColor);
 
-    timedEvents();
+    //timedEvents();
 
     incMorphCounter();
 
