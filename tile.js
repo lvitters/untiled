@@ -13,8 +13,7 @@ class Tile {
         this.scaleT = 0;
 
 		//noise shape
-		this.noiseMax = 0;
-		this.zT = random(1);
+		this.yOffset = 0;
 
         //rotation
         this.rotation = 0;
@@ -74,7 +73,7 @@ class Tile {
         this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2.5);
 
 		//noise shaping 
-        this.zT += Math.random(0.001, 0.05);
+        this.zT += Math.random(0.0001, 0.005);
 		this.noiseMax = sin(this.zT);
 
         //rotation
@@ -135,16 +134,17 @@ class Tile {
 
         //draw a polygon that makes up all the vertices
         beginShape();
-			for (let a = 0; a < 40; a++) {
+		let xOffset = 0;
+			for (let a = 0; a < 40; a+=1) {
 				let v = this.morph[a];
-				let xT = map(cos(a), -1, 1, 0, this.noiseMax);
-                let yT = map(sin(a), -1, 1, 0, this.noiseMax);
-                let r = noise(xT, yT, this.zT);
-                let x = r * cos(a);
-                let y = r * sin(a); 
+				let offset = map(noise(xOffset, this.yOffset), 0, 1, -1, 1);
+				let r = this.size/2 + offset;	
+				let x = r * cos(a);
+				let y = r * sin(a);
 				vertex(v.x + x, v.y + y);
+				xOffset += 0.001;
 			}
-
         endShape(CLOSE);
+		this.yOffset += .00001;
     }
 }
