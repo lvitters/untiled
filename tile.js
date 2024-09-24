@@ -12,6 +12,10 @@ class Tile {
         this.scale = 1;
         this.scaleT = 0;
 
+		//noise shape
+		this.noiseMax = 0;
+		this.zT = random(1);
+
         //rotation
         this.rotation = 0;
         this.roT = 0;
@@ -28,7 +32,7 @@ class Tile {
 
         //shape morphing
         this.circle = [];
-        this.square = [];
+        this.rect = [];
         this.morph = [];
         this.state = 1;
 
@@ -69,6 +73,10 @@ class Tile {
         this.scaleT += Math.random() * .005; //use JS native random function for performance
         this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2.5);
 
+		//noise shaping 
+        this.zT += Math.random(0.001, 0.05);
+		this.noiseMax = sin(this.zT);
+
         //rotation
         this.roT += Math.random() * .008; //use JS native random function for performance
         if (this.isRotating) this.rotation = map(noise(this.roT), 0, 1, 0, 10);
@@ -90,22 +98,22 @@ class Tile {
             this.morph.push(createVector());
         }
 
-        //a square is a bunch of vertices along straight lines
-        //top of square
+        //a rect is a bunch of vertices along straight lines
+        //top of rect
         for (let x = -this.size/2; x < this.size/2; x += this.size/2/5) {
-            this.square.push(createVector(x, -this.size/2));
+            this.rect.push(createVector(x, -this.size/2));
         }
         //right side
         for (let y = -this.size/2; y < this.size/2; y += this.size/2/5) {
-            this.square.push(createVector(this.size/2, y));
+            this.rect.push(createVector(this.size/2, y));
         }
         //bottom
         for (let x = this.size/2; x > -this.size/2; x -= this.size/2/5) {
-            this.square.push(createVector(x, this.size/2));
+            this.rect.push(createVector(x, this.size/2));
         }
         //left side
         for (let y = this.size/2; y > -this.size/2; y -= this.size/2/5) {
-            this.square.push(createVector(-this.size/2, y));
+            this.rect.push(createVector(-this.size/2, y));
         }
     }
 
@@ -113,11 +121,11 @@ class Tile {
         //look at each vertex
         for (let i = 0; i < this.circle.length; i++) {
             let v1;
-            //are we lerping to the circle or the square?
+            //are we lerping to the circle or the rect?
             if (this.state == 0) {
                 v1 = this.circle[i];
             } else if (this.state == 1) {
-                v1 = this.square[i];
+                v1 = this.rect[i];
             }
             //get the vertex we will draw
             let v2 = this.morph[i];
@@ -127,9 +135,16 @@ class Tile {
 
         //draw a polygon that makes up all the vertices
         beginShape();
-            this.morph.forEach(v => {
-                vertex(v.x, v.y);
-            });
+			for (let a = 0; a < 40; a++) {
+				let v = this.morph[a];
+				let xT = map(cos(a), -1, 1, 0, this.noiseMax);
+                let yT = map(sin(a), -1, 1, 0, this.noiseMax);
+                let r = noise(xT, yT, this.zT);
+                let x = r * cos(a);
+                let y = r * sin(a); 
+				vertex(v.x + x, v.y + y);
+			}
+
         endShape(CLOSE);
     }
 }
