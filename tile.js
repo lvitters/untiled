@@ -14,6 +14,7 @@ class Tile {
 
 		//noise shape
 		this.yOffset = Math.random() * 100;
+		this.isBlobbing = false;
 
         //rotation
         this.rotation = 0;
@@ -132,19 +133,29 @@ class Tile {
             v2.lerp(v1, 0.05);
         }
 
-        //draw a polygon that makes up all the vertices
-        beginShape();
-		let xOffset = 0;
-			for (var a = 0; a < 40; a += 1) {
-				let v = this.morph[a];
-				let offset = map(noise(xOffset, this.yOffset), 0, 1, -5, 5);
-				let r = this.scale/2 + offset;
-				let x = r * cos(a);
-				let y = r * sin(a);
-				vertex(v.x + x, v.y + y);
-				xOffset += 0.01;
-			}
-        endShape(CLOSE);
-		this.yOffset += 0.01;
+        //draw a polygon that makes up all the vertices (if isNoiseShaping)
+		if (this.isBlobbing) {
+			this.scale *= 2;
+			beginShape();
+			let xOffset = 0;
+				for (var a = 0; a < 40; a += 1) {
+					let v = this.morph[a];
+					let offset = map(noise(xOffset, this.yOffset), 0, 1, -5, 0);
+					let r = this.scale/2 + offset;
+					let x = r * cos(a);
+					let y = r * sin(a);
+					vertex(v.x + x, v.y + y);
+					xOffset += 0.01;
+				}
+			endShape(CLOSE);
+			this.yOffset += 0.01;
+		} else {
+			//draw a polygon that makes up all the vertices
+			beginShape();
+				this.morph.forEach(v => {
+					vertex(v.x, v.y);
+				});
+			endShape(CLOSE);
+		}
     }
 }

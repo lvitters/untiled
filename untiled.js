@@ -8,7 +8,7 @@ var tilesPerRow = 22;
 var limitedWidth = 800;
 var limitedHeight = 800;
 
-//switch between modes / shapes
+//switch between modes / shapes / blobs
 var areOverlapping = true;
 var areMorphing = false;
 var morphCounter = 0;
@@ -19,6 +19,8 @@ var modeSwitchCounter = 0;
 var nextShapeSwitch = 10; //init with 10 seconds
 var shapeSwitchCounter = 0;
 const maxSwitchTime = 30; //in seconds
+var nextBlobSwitch = 10; //init with 10 seconds
+var blobSwitchCounter = 0;
 
 //global stroke thickness
 var strokeW; //strokeWeight
@@ -29,6 +31,10 @@ var globalRotation = 0;
 var rotationMode = 1;
 var areRotating = false;
 var areRotatingRandomDirections = false;
+
+//blob mode
+var blobMode = 0;
+var areBlobbing;
 
 //lerping
 var lerpCount;
@@ -68,12 +74,13 @@ function setup() {
     pushTiles();
     randomMode();
     randomRotationMode();
+	randomBlobMode();
 }
 
 function draw() {
     background(bgColor);
 
-    //timedEvents();
+    timedEvents();
 
     incMorphCounter();
 
@@ -159,6 +166,7 @@ function incMorphCounter() {
 function timedEvents() {
     modeSwitchCounter++;
     shapeSwitchCounter++;
+	blobSwitchCounter++;
 
     //modes
     if (modeSwitchCounter % (nextModeSwitch * 60) == 0) {
@@ -179,10 +187,19 @@ function timedEvents() {
         //console.log("next shape switch: " + nextShapeSwitch);
     }
 
+	//blobs
+	if (blobSwitchCounter % (nextBlobSwitch * 60) == 0) {
+        randomBlobMode();
+        nextBlobSwitch = floor(random(10, maxSwitchTime));
+        blobSwitchCounter = 0;
+
+        //console.log("next blob switch: " + nextBlobSwitch);
+    }
+
     //rotation modes
-    //if only circles are there, every x seconds, if the shapes aren't currently morphing, switch between rotation modes
+    //if only circles are there, every x seconds, if the shapes aren't currently morphing or blobbing, switch between rotation modes
     //(to hide the transition between rotation and no rotation)
-    if (tiles[0].state == 0 && (frameCount % 300 == 0) && areMorphing == false) {
+    if (tiles[0].state == 0 && (frameCount % 300 == 0) && areMorphing == false && areBlobbing) {
         randomRotationMode();
     }
 
@@ -384,6 +401,53 @@ function randomRotationMode() {
     applyRotationMode();
 }
 
+//switch between no tiles changing shape, some tiles changing shape, and all tiles changing shapes
+function applyBlobMode() {
+	switch (blobMode) {
+        case 1:
+			//none changing shape with noise
+			areBlobbing = false;
+            for (let i = 0; i < tiles.length; i++) {
+                let b = tiles[i];
+                b.isBlobbing = false;
+            }
+        break;
+        case 2:
+			//some changing shape with noise
+			areBlobbing = true;
+			for (let i = 0; i < tiles.length; i++) {
+				let b = tiles[i];
+				let rand = floor(random(2));
+				if (rand < 1) b.isBlobbing = false;
+				else b.isBlobbing = true;
+			}
+        break;
+        case 3:
+			//all changing shape with noise
+			areBlobbing = true;
+			for (let i = 0; i < tiles.length; i++) {
+				let b = tiles[i];
+				b.isBlobbing = true;
+			}
+        break;
+    }
+}
+
+//go to random shape mode and apply
+function nextBlobMode() {
+	if (blobMode < 3) blobMode += 1;
+	else blobMode = 1;
+	console.log("blobMode: " + blobMode);
+	applyBlobMode();
+}
+
+//go to next noiseShaping mode and apply
+function randomBlobMode() {
+	blobMode = floor(random(1, 4));
+	console.log("blobMode: " + blobMode);
+	applyBlobMode();
+}
+
 //check key presses
 function keyPressed() {
     //circles
@@ -420,6 +484,16 @@ function keyPressed() {
     //random rotation mode (r key)
     if (keyCode == 82) {
         randomRotationMode();
+    }
+
+    //cycle through shaping modes (t key)
+    if (keyCode == 84) {
+        nextBlobMode();
+    }
+
+    //random shaping mode (z key)
+    if (keyCode == 90) {
+        randomBlobMode();
     }
 
     //reset noise (n key)
