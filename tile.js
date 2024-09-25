@@ -11,6 +11,7 @@ class Tile {
         this.size = size;
         this.scale = 1;
         this.scaleT = 0;
+		this.lerpedScale = 0;
 
 		//noise shape
 		this.yT = Math.random() * 1000;
@@ -52,7 +53,7 @@ class Tile {
         //draw shape
         push();
             translate(this.pos.x, this.pos.y);
-            scale(this.scale);
+            scale(this.lerpedScale);
             rotate(this.rotation);
             this.drawShape();
         pop();
@@ -71,7 +72,9 @@ class Tile {
 
         //scale
         this.scaleT += Math.random() * .005; //use JS native random function for performance
-        this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2.5);
+        if (!this.isBlobbing) this.scale = map(noise(this.scaleT), 0, 1, 0.3, 2.5);
+		else this.scale = map(noise(this.scaleT), 0, 1, 0.8, 3);	//make blobs bigger for more overlapping
+		this.lerpedScale = lerp(this.lerpedScale, this.scale, 0.1);
 
 		//noise shaping 
         this.zT += Math.random(0.0001, 0.005);
