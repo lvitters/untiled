@@ -73,8 +73,8 @@ class Tile {
         //scale
         this.scaleT += Math.random() * .005; //use JS native random function for performance
         if (!this.isBlobbing) this.scale = map(noise(this.scaleT), 0, 1, 0.3, 2.5);
-		else this.scale = map(noise(this.scaleT), 0, 1, 0.8, 3);	//make blobs bigger for more overlapping
-		this.lerpedScale = lerp(this.lerpedScale, this.scale, 0.1);
+		else this.scale = map(noise(this.scaleT), 0, 1, 0.7, 3);		//make blobs bigger for more overlapping
+		this.lerpedScale = lerp(this.lerpedScale, this.scale, 0.05);	//lerp to scale to mask transition
 
 		//noise shaping 
         this.zT += Math.random(0.0001, 0.005);
