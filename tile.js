@@ -13,7 +13,7 @@ class Tile {
         this.scaleT = 0;
 
 		//noise shape
-		this.yOffset = Math.random() * 100;
+		this.yT = Math.random() * 1000;
 		this.isBlobbing = false;
 
         //rotation
@@ -118,8 +118,8 @@ class Tile {
     }
 
     drawShape() {
-		//inc xOffset
-		let xOffset = 0;
+		//init xT
+		if (this.isBlobbing) var xT = Math.random() * 1000;
         //look at each vertex
         for (let i = 0; i < this.circle.length; i++) {
             let v1;
@@ -133,36 +133,20 @@ class Tile {
             let v2 = this.morph[i];
 			//apply blobbing or not
 			if (this.isBlobbing) {
-				let offset = map(noise(xOffset, this.yOffset), 0, 1, -1, 1);
-				let r = this.scale/2 + offset;
+				let offset = map(noise(xT, this.yT), 0, 1, -.5, .5);
+				let r = offset;
 				let x = r * cos(i);
 				let y = r * sin(i);
 				v2.x += x;
 				v2.y += y;
-				xOffset += 0.0001;
+				xT += 0.001;
 			}
             //lerp to the target
             v2.lerp(v1, 0.05);
         }
 
 		//inc yOffset
-		this.yOffset += 0.0001;
-
-		/*
-		beginShape();
-		let xOffset = 0;
-			for (var a = 0; a < 40; a += 1) {
-				let v = this.morph[a];
-				let offset = map(noise(xOffset, this.yOffset), 0, 1, -5, 0);
-				let r = this.scale/2 + offset;
-				let x = r * cos(a);
-				let y = r * sin(a);
-				vertex(v.x + x, v.y + y);
-				xOffset += 0.01;
-			}
-		endShape(CLOSE);
-		this.yOffset += 0.01;
-		*/
+		this.yT += 0.001;
 		
 		//draw a polygon that makes up all the vertices
 		beginShape();
