@@ -443,7 +443,10 @@ function nextBlobMode() {
 
 //go to next noiseShaping mode and apply
 function randomBlobMode() {
-	blobMode = floor(random(1, 4));
+	let weightedBlobMode = floor(random(1, 13));
+	if (weightedBlobMode < 7) blobMode = 1;
+	else if (weightedBlobMode < 10) blobMode = 2;
+	else blobMode = 3;
 	console.log("blobMode: " + blobMode);
 	applyBlobMode();
 }
