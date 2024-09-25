@@ -199,7 +199,7 @@ function timedEvents() {
     //rotation modes
     //if only circles are there, every x seconds, if the shapes aren't currently morphing or blobbing, switch between rotation modes
     //(to hide the transition between rotation and no rotation)
-    if (tiles[0].state == 0 && (frameCount % 300 == 0) && areMorphing == false && areBlobbing) {
+    if (tiles[0].state == 0 && (frameCount % 300 == 0) && areMorphing == false && areBlobbing == false) {
         randomRotationMode();
     }
 
