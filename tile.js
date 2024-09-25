@@ -72,6 +72,7 @@ class Tile {
         //scale
         this.scaleT += Math.random() * .005; //use JS native random function for performance
         this.scale = map(noise(this.scaleT), 0, 1, 0.2, 2.5);
+		if (this.isBlobbing) this.scale *= 1.5;	//blobs should be bigger to have more overlapping
 
 		//noise shaping 
         this.zT += Math.random(0.0001, 0.005);
@@ -133,20 +134,20 @@ class Tile {
             let v2 = this.morph[i];
 			//apply blobbing or not
 			if (this.isBlobbing) {
-				let offset = map(noise(xT, this.yT), 0, 1, -.5, .5);
+				let offset = map(noise(xT, this.yT), 0, 1, -.8, .8);
 				let r = offset;
 				let x = r * cos(i);
 				let y = r * sin(i);
 				v2.x += x;
 				v2.y += y;
-				xT += 0.001;
+				xT += random(0.0002, 0.0005);
 			}
             //lerp to the target
             v2.lerp(v1, 0.05);
         }
 
 		//inc yOffset
-		this.yT += 0.001;
+		xT += random(0.0002, 0.0005);
 		
 		//draw a polygon that makes up all the vertices
 		beginShape();
