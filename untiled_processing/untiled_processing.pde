@@ -1,11 +1,9 @@
-import codeanticode.syphon.*; // import the library
-SyphonServer server; // create a syphon server object
 
 //grid
 ArrayList<Tile> tiles;
 float tileSize;
 float gap;
-float tilesPerRow = 17;
+float tilesPerRow = 22;
 
 //switch between modes / shapes
 boolean areOverlapping = true;
@@ -56,19 +54,12 @@ float strokeAlphaTarget;
 //debug
 boolean debug = false;
 
-void settings() {
-    size(1360, 1040, P2D);       //limit for performance
-    PJOGL.profile=1;
-}
-
 void setup() {
+  size(1200, 1200);       //limit for performance
     colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
     frameRate(60);
     pixelDensity(1);    //limit for performance
-    
-    // Create syhpon server to send frames out to other client(s)
-    server = new SyphonServer(this, "Processing Syphon");
 
     buildGrid();
     pushTiles();
@@ -79,7 +70,7 @@ void setup() {
 void draw() {
     background(bgColor);
 
-	  keyPressed();
+  keyPressed();
 
     timedEvents();
 
@@ -91,15 +82,13 @@ void draw() {
     computeLerping();
 
     drawTiles();
-    
-    server.sendScreen(); // now send all that to client(s)
 
     if (debug) showDebug();  
 }
 
 //push tiles to list
 void pushTiles() {
-	tiles = new ArrayList<Tile>();
+  tiles = new ArrayList<Tile>();
     for (float i = -1; i < (width / tileSize) + 1; i++) {
         for (float j = -1; j < (height / tileSize) + 1; j++) {
             tiles.add(new Tile(tileSize, i * tileSize, (j * tileSize), tiles.size()));
@@ -184,11 +173,11 @@ void timedEvents() {
     if (shapeSwitchCounter % (nextShapeSwitch * 60) == 0) {
         switchShapes();
         if (tiles.get(0).state == 1) {
-			nextShapeSwitch = floor(random(10, maxSwitchTime));
-		} 
+      nextShapeSwitch = floor(random(10, maxSwitchTime));
+    } 
         else {
-			nextShapeSwitch = floor(random(10, maxSwitchTime/2));     //circles should be there for less time than squares
-		}
+      nextShapeSwitch = floor(random(10, maxSwitchTime/2));     //circles should be there for less time than squares
+    }
         shapeSwitchCounter = 0;
 
         //console.log("next shape switch: " + nextShapeSwitch);
@@ -396,63 +385,63 @@ void randomRotationMode() {
 
 //check key presses
 void keyPressed() {
-	if (keyPressed) {
-		//circles
-		if (key == '1') {
-			for (int i = 0; i < tiles.size(); i++) {
-				Tile b =  tiles.get(i);
-				b.state = 0;
-			}
-		}
+  if (keyPressed) {
+    //circles
+    if (key == '1') {
+      for (int i = 0; i < tiles.size(); i++) {
+        Tile b =  tiles.get(i);
+        b.state = 0;
+      }
+    }
 
-		//squares    
-		if (key == '2') {
-			for (int i = 0; i < tiles.size(); i++) {
-				Tile b =  tiles.get(i);
-				b.state = 1;
-			}
-		}
+    //squares    
+    if (key == '2') {
+      for (int i = 0; i < tiles.size(); i++) {
+        Tile b =  tiles.get(i);
+        b.state = 1;
+      }
+    }
 
-		//cycle through modes (q key)
-		if (keyCode == 81) {
-			nextMode();
-		}
+    //cycle through modes (q key)
+    if (keyCode == 81) {
+      nextMode();
+    }
 
-		//random mode (w key)
-		if (keyCode == 87) {
-			randomMode();
-		}
+    //random mode (w key)
+    if (keyCode == 87) {
+      randomMode();
+    }
 
-		//cycle through rotation modes (e key)
-		if (keyCode == 69) {
-			nextRotationMode();
-		}
+    //cycle through rotation modes (e key)
+    if (keyCode == 69) {
+      nextRotationMode();
+    }
 
-		//random rotation mode (r key)
-		if (keyCode == 82) {
-			randomRotationMode();
-		}
+    //random rotation mode (r key)
+    if (keyCode == 82) {
+      randomRotationMode();
+    }
 
-		//reset noise (n key)
-		if (keyCode == 78) {
-			resetNoise();
-		}
+    //reset noise (n key)
+    if (keyCode == 78) {
+      resetNoise();
+    }
 
-		//order array by ascending index (a key)
-		if (keyCode == 65) {
-			//orderArrayByAscendingIndex(tiles);
-		}
+    //order array by ascending index (a key)
+    if (keyCode == 65) {
+      //orderArrayByAscendingIndex(tiles);
+    }
 
-		//shuffle array randomly (s key)
-		if (keyCode == 83) {
-			java.util.Collections.shuffle(tiles);
-		}
+    //shuffle array randomly (s key)
+    if (keyCode == 83) {
+      java.util.Collections.shuffle(tiles);
+    }
 
-		//draw FPS (f key)
-		if (keyCode == 70) {
-			debug = !debug;
-		}
-	}
+    //draw FPS (f key)
+    if (keyCode == 70) {
+      debug = !debug;
+    }
+  }
 }
 
 //render how many FPS the sketch is running at
