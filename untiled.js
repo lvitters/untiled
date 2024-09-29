@@ -65,7 +65,7 @@ var debug = false;
 
 function setup() {
     createCanvas(limitedWidth, limitedHeight);       //limit for performance
-    colorMode(HSB, 100, 100, 100, 100);
+	colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
     frameRate(60);
     pixelDensity(1);    //limit for performance
@@ -514,10 +514,16 @@ function keyPressed() {
         shuffleArrayRandomly(tiles);
     }
 
-    //draw FPS (f key)
-    if (keyCode == 70) {
+    //draw FPS (gf key)
+    if (keyCode == 71) {
         debug = !debug;
     }
+
+	//easy fullscreen
+	if (keyCode == 70) {
+		let fs = fullscreen();
+		fullscreen(!fs);
+	}
 }
 
 //render how many FPS the sketch is running at
