@@ -1,8 +1,11 @@
+import codeanticode.syphon.*; // import the library
+SyphonServer server; // create a syphon server object
+
 //grid
 ArrayList<Tile> tiles;
 float tileSize;
 float gap;
-float tilesPerRow = 22;
+float tilesPerRow = 17;
 
 //switch between modes / shapes
 boolean areOverlapping = true;
@@ -53,12 +56,19 @@ float strokeAlphaTarget;
 //debug
 boolean debug = false;
 
+void settings() {
+    size(1360, 1040, P2D);       //limit for performance
+    PJOGL.profile=1;
+}
+
 void setup() {
-	size(1200, 1200);       //limit for performance
     colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
     frameRate(60);
     pixelDensity(1);    //limit for performance
+    
+    // Create syhpon server to send frames out to other client(s)
+    server = new SyphonServer(this, "Processing Syphon");
 
     buildGrid();
     pushTiles();
@@ -69,7 +79,7 @@ void setup() {
 void draw() {
     background(bgColor);
 
-	keyPressed();
+	  keyPressed();
 
     timedEvents();
 
@@ -81,6 +91,8 @@ void draw() {
     computeLerping();
 
     drawTiles();
+    
+    server.sendScreen(); // now send all that to client(s)
 
     if (debug) showDebug();  
 }

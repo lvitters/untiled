@@ -4,9 +4,9 @@ p5.disableFriendlyErrors = true; // disables FES for better performance
 var tiles = [];
 var tileSize;
 var gap;
-var tilesPerRow = 12;
-var limitedWidth = 900;
-var limitedHeight = 900;
+var tilesPerRow = 17;
+var limitedWidth = 1360;
+var limitedHeight = 1040;
 
 //switch between modes / shapes / blobs
 var areOverlapping = true;
