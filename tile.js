@@ -14,7 +14,7 @@ class Tile {
 		this.lerpedScale = 0;
 
 		//noise shape
-		this.yT = Math.random() * 1000;
+		this.yT = Math.random() * 100; //use JS native random function for performance
 		this.isBlobbing = false;
 
         //rotation
@@ -76,10 +76,6 @@ class Tile {
 		else this.scale = map(noise(this.scaleT), 0, 1, 0.7, 3);		//make blobs bigger for more overlapping
 		this.lerpedScale = lerp(this.lerpedScale, this.scale, 0.05);	//lerp to scale to mask transition
 
-		//noise shaping 
-        this.zT += Math.random(0.0001, 0.005);
-		this.noiseMax = sin(this.zT);
-
         //rotation
         this.roT += Math.random() * .008; //use JS native random function for performance
         if (this.isRotating) this.rotation = map(noise(this.roT), 0, 1, 0, 10);
@@ -122,7 +118,7 @@ class Tile {
 
     drawShape() {
 		//init xT
-		if (this.isBlobbing) var xT = Math.random() * 1000;
+		if (this.isBlobbing) var xT = Math.random() * 100; //use JS native random function for performance
         //look at each vertex
         for (let i = 0; i < this.circle.length; i++) {
             let v1;
@@ -136,21 +132,21 @@ class Tile {
             let v2 = this.morph[i];
 			//apply blobbing or not
 			if (this.isBlobbing) {
-				let offset = map(noise(xT, this.yT), 0, 1, -.8, .8);
-				let r = offset;
-				let x = r * cos(i);
-				let y = r * sin(i);
+				let offsetRadius = map(noise(xT, this.yT), 0, 1, -1, 1);
+				//console.log("index: " + this.index + " offset: " + offsetRadius);
+				let x = offsetRadius * cos(i);
+				let y = offsetRadius * sin(i);
 				v2.x += x;
 				v2.y += y;
-				xT += random(0.00015, 0.0003);
+				xT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
 			}
             //lerp to the target
             v2.lerp(v1, 0.05);
         }
 
 		//inc yOffset
-		xT += random(0.00015, 0.0003);
-		
+		this.yT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
+
 		//draw a polygon that makes up all the vertices
 		beginShape();
 			this.morph.forEach(v => {
