@@ -33,7 +33,7 @@ var areRotating = false;
 var areRotatingRandomDirections = false;
 
 //blob mode
-var blobMode = 0;
+var blobMode = 2;
 var areBlobbing;
 
 //lerping
@@ -73,8 +73,9 @@ function setup() {
     buildGrid();
     pushTiles();
     randomMode();
-    randomRotationMode();
-	randomBlobMode();
+    //randomRotationMode();
+	applyBlobMode(2);
+	//randomBlobMode();
 }
 
 function draw() {
@@ -404,7 +405,7 @@ function randomRotationMode() {
 //switch between no tiles changing shape, some tiles changing shape, and all tiles changing shapes
 function applyBlobMode() {
 	switch (blobMode) {
-        case 1:
+        case 0:
 			//none changing shape with noise
 			areBlobbing = false;
             for (let i = 0; i < tiles.length; i++) {
@@ -412,7 +413,7 @@ function applyBlobMode() {
                 b.isBlobbing = false;
             }
         break;
-        case 2:
+        case 1:
 			//some changing shape with noise
 			areBlobbing = true;
 			for (let i = 0; i < tiles.length; i++) {
@@ -422,7 +423,7 @@ function applyBlobMode() {
 				else b.isBlobbing = true;
 			}
         break;
-        case 3:
+        case 2:
 			//all changing shape with noise
 			areBlobbing = true;
 			for (let i = 0; i < tiles.length; i++) {
@@ -435,8 +436,8 @@ function applyBlobMode() {
 
 //go to random shape mode and apply
 function nextBlobMode() {
-	if (blobMode < 3) blobMode += 1;
-	else blobMode = 1;
+	if (blobMode < 2) blobMode += 1;
+	else blobMode = 0;
 	console.log("blobMode: " + blobMode);
 	applyBlobMode();
 }

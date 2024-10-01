@@ -14,6 +14,7 @@ class Tile {
 		this.lerpedScale = 0;
 
 		//noise shape
+		this.xT = Math.random() * 100; //use JS native random function for performance
 		this.yT = Math.random() * 100; //use JS native random function for performance
 		this.isBlobbing = false;
 
@@ -132,20 +133,22 @@ class Tile {
             let v2 = this.morph[i];
 			//apply blobbing or not
 			if (this.isBlobbing) {
-				let offsetRadius = map(noise(xT, this.yT), 0, 1, -1, 1);
+				let offsetRadius = map(noise(this.xT), 0, 1, -.3, .3);
 				//console.log("index: " + this.index + " offset: " + offsetRadius);
 				let x = offsetRadius * cos(i);
 				let y = offsetRadius * sin(i);
 				v2.x += x;
 				v2.y += y;
-				xT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
+				//xT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
 			}
             //lerp to the target
             v2.lerp(v1, 0.05);
         }
 
 		//inc yOffset
-		this.yT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
+		//this.yT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
+		this.xT += map(noise(this.yT), 0, 1, 0, .1);
+		this.yT += .001;
 
 		//draw a polygon that makes up all the vertices
 		beginShape();
