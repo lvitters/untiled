@@ -33,7 +33,7 @@ var areRotating = false;
 var areRotatingRandomDirections = false;
 
 //blob mode
-var blobMode = 2;
+var blobMode = 0;
 var areBlobbing;
 
 //lerping
@@ -64,24 +64,24 @@ var strokeAlphaTarget;
 var debug = false;
 
 function setup() {
-    createCanvas(limitedWidth, limitedHeight);       //limit for performance
+    createCanvas(limitedWidth, limitedHeight);      //limit for performance
 	colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
     frameRate(60);
-    pixelDensity(1);    //limit for performance
+    pixelDensity(1);    							//limit for performance
 
     buildGrid();
     pushTiles();
     randomMode();
-    //randomRotationMode();
-	applyBlobMode(2);
-	//randomBlobMode();
+    randomRotationMode();
+	//applyBlobMode(2); 							//for testing blobs
+	randomBlobMode();
 }
 
 function draw() {
     background(bgColor);
 
-    //timedEvents();
+    timedEvents();
 
     incMorphCounter();
 

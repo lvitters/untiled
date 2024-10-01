@@ -83,6 +83,10 @@ class Tile {
         else if (areRotating && this.rotatingRight) this.rotation = globalRotation;
         else if (areRotating && !this.rotatingRight) this.rotation = -globalRotation;
         else this.rotation = 0;
+
+		//inc blobbing noise
+		this.xT += map(noise(this.yT), 0, 1, 0, .1);
+		this.yT += .001;
     }
 
     //initialize the (two) possible shapes with vertices
@@ -139,16 +143,10 @@ class Tile {
 				let y = offsetRadius * sin(i);
 				v2.x += x;
 				v2.y += y;
-				//xT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
 			}
             //lerp to the target
             v2.lerp(v1, 0.05);
         }
-
-		//inc yOffset
-		//this.yT += Math.random() * (.004 - .002) + .002; //use JS native random function for performance
-		this.xT += map(noise(this.yT), 0, 1, 0, .1);
-		this.yT += .001;
 
 		//draw a polygon that makes up all the vertices
 		beginShape();
