@@ -14,17 +14,15 @@ var areMorphing = false;
 var morphCounter = 0;
 var morphTime = 180;
 var mode = 1;
-var nextModeSwitch = 10; //init with 10 seconds
+const maxSwitchTime = 30; 		//in seconds
+var nextModeSwitch = 10; 		//init with 10 seconds
 var modeSwitchCounter = 0;
-var nextShapeSwitch = 10; //init with 10 seconds
+var nextShapeSwitch = 10; 		//init with 10 seconds
 var shapeSwitchCounter = 0;
-const maxSwitchTime = 30; //in seconds
-var nextBlobSwitch = 10; //init with 10 seconds
+var nextBlobSwitch = 10; 		//init with 10 seconds
 var blobSwitchCounter = 0;
-
-//global stroke thickness
-var strokeW; //strokeWeight
-var strT = 0;   //strokeWeight noise value
+var nextRotationSwitch = 10; 	//init with 10 seconds
+var rotationSwitchCounter = 0;
 
 //global rotation
 var globalRotation = 0;
@@ -35,6 +33,10 @@ var areRotatingRandomDirections = false;
 //blob mode
 var blobMode = 0;
 var areBlobbing;
+
+//global stroke thickness
+var strokeW; //strokeWeight
+var strT = 0;   //strokeWeight noise value
 
 //lerping
 var lerpCount;
@@ -125,7 +127,7 @@ function drawTiles() {
         let b = tiles[i];
         b.draw();
         
-        //are any tiles overlapping? (if the scale is over 1 and it is not only circles then they not overlapping); only set areOverlapping to true if it is false for performance
+        //are any tiles overlapping? (if the scale is over 1 and it is not only circles then they are not overlapping); only set areOverlapping to true if it is false for performance
         if (((b.scale >= 1) || (b.state == 1)) && areOverlapping == false) areOverlapping = true;
     }
 }
@@ -168,6 +170,9 @@ function timedEvents() {
     modeSwitchCounter++;
     shapeSwitchCounter++;
 	blobSwitchCounter++;
+	rotationSwitchCounter++;
+	
+	//console.log(rotationSwitchCounter);
 
     //modes
     if (modeSwitchCounter % (nextModeSwitch * 60) == 0) {
@@ -198,11 +203,24 @@ function timedEvents() {
     }
 
     //rotation modes
-    //if only circles are there, every x seconds, if the shapes aren't currently morphing or blobbing, switch between rotation modes
+    //if only circles are there, and if the shapes aren't currently morphing or blobbing, switch between rotation modes
     //(to hide the transition between rotation and no rotation)
-    if (tiles[0].state == 0 && (frameCount % 300 == 0) && areMorphing == false && areBlobbing == false) {
-        randomRotationMode();
-    }
+	if (rotationSwitchCounter > (nextRotationSwitch * 60) ) {
+		//console.log("waiting for conditions");
+		if (tiles[0].state == 0 && areMorphing == false && areBlobbing == false) {
+			//console.log("conditions met");
+			//try to set to rotationMode 1 (not rotating) half of the time because of the tiles in the mapping
+			if (rotationMode != 1) { 
+				rotationMode = 1;
+				applyRotationMode();
+			} else { 
+				randomRotationMode() 
+			};	
+			nextRotationSwitch = floor(random(10, maxSwitchTime));
+			rotationSwitchCounter = 0;
+		}
+		//console.log("next rotation switch: " + nextRotationSwitch);
+	}
 
     //once every second, if no tiles are overlapping, shuffle the tiles so they will overlap differently 
     //(because they are drawn on top of each other in the order of the array index)
@@ -246,6 +264,7 @@ function computeLerping() {
 
 //assign values depending on mode
 function applyMode() {
+    console.log("mode: " + mode);
     switch (mode) {
         case 1:
             bgColorTarget = 360;
@@ -324,7 +343,6 @@ function applyMode() {
 function nextMode() {
     if (mode < 10) mode += 1;
     else mode = 1;
-    console.log("mode: " + mode);
 
     applyMode();
 }
@@ -332,13 +350,13 @@ function nextMode() {
 //go to random mode
 function randomMode() {
     mode = floor(random(1, 11));
-    console.log("mode: " + mode);
 
     applyMode();
 }
 
 //switch between no rotation, global rotation and individual rotation
 function applyRotationMode() {
+    console.log("rotationMode: " + rotationMode);
     switch (rotationMode) {
         case 1:
             areRotating = false;
@@ -346,7 +364,6 @@ function applyRotationMode() {
                 let b = tiles[i];
                 b.isRotating = false;
             }
-            break;
         break;
         case 2:
             areRotating = false;
@@ -354,7 +371,6 @@ function applyRotationMode() {
                 let b = tiles[i];
                 b.isRotating = true;
             }
-            break;
         break;
         case 3:
             areRotating = true;
@@ -363,7 +379,6 @@ function applyRotationMode() {
                 b.isRotating = false;
                 b.rotatingRight = true;
             }
-            break;
         break;
         case 4:
             areRotating = true;
@@ -372,7 +387,6 @@ function applyRotationMode() {
                 b.isRotating = false;
                 b.rotatingRight = false;
             }
-            break;
         break;
         case 5:
             areRotating = true;
@@ -382,7 +396,6 @@ function applyRotationMode() {
                 if (random(2) < 1) b.rotatingRight = false;
                 else b.rotatingRight = true;
             }
-            break;
         break;
     }
 }
@@ -391,21 +404,20 @@ function applyRotationMode() {
 function nextRotationMode() {
     if (rotationMode < 5) rotationMode += 1;
     else rotationMode = 1;
-    console.log("rotationMode: " + rotationMode);
     applyRotationMode();
 }
 
 //go to random rotation mode and apply
 function randomRotationMode() {
     rotationMode = floor(random(1, 6));
-    console.log("rotationMode: " + rotationMode);
     applyRotationMode();
 }
 
 //switch between no tiles changing shape, some tiles changing shape, and all tiles changing shapes
 function applyBlobMode() {
+	console.log("blobMode: " + blobMode);
 	switch (blobMode) {
-        case 0:
+		case 1:
 			//none changing shape with noise
 			areBlobbing = false;
             for (let i = 0; i < tiles.length; i++) {
@@ -413,7 +425,7 @@ function applyBlobMode() {
                 b.isBlobbing = false;
             }
         break;
-        case 1:
+        case 2:
 			//some changing shape with noise
 			areBlobbing = true;
 			for (let i = 0; i < tiles.length; i++) {
@@ -423,7 +435,7 @@ function applyBlobMode() {
 				else b.isBlobbing = true;
 			}
         break;
-        case 2:
+        case 3:
 			//all changing shape with noise
 			areBlobbing = true;
 			for (let i = 0; i < tiles.length; i++) {
@@ -436,19 +448,15 @@ function applyBlobMode() {
 
 //go to random shape mode and apply
 function nextBlobMode() {
-	if (blobMode < 2) blobMode += 1;
-	else blobMode = 0;
-	console.log("blobMode: " + blobMode);
+	if (blobMode < 3) blobMode += 1;
+	else blobMode = 1;
 	applyBlobMode();
 }
 
 //go to next noiseShaping mode and apply
 function randomBlobMode() {
-	let weightedBlobMode = floor(random(1, 13));
-	if (weightedBlobMode < 7) blobMode = 1;
-	else if (weightedBlobMode < 10) blobMode = 2;
-	else blobMode = 3;
-	console.log("blobMode: " + blobMode);
+	if (blobMode != 1) blobMode = 1;	//no blobs for half the time
+	else blobMode = floor(random(1, 4));
 	applyBlobMode();
 }
 
@@ -456,6 +464,7 @@ function randomBlobMode() {
 function keyPressed() {
     //circles
     if (key == "1") {
+		console.log("circles");
         for (let i = 0; i < tiles.length; i++) {
             let b = tiles[i];
             b.state = 0;
@@ -464,6 +473,7 @@ function keyPressed() {
 
     //squares    
     if (key == "2") {
+		console.log("squares");
         for (let i = 0; i < tiles.length; i++) {
             let b = tiles[i];
             b.state = 1;
