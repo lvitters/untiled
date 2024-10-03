@@ -175,7 +175,7 @@ function timedEvents() {
 	//console.log(rotationSwitchCounter);
 
     //modes
-    if (modeSwitchCounter % (nextModeSwitch * 60) == 0) {
+    if (modeSwitchCounter > (nextModeSwitch * 60)) {
         randomMode();
         nextModeSwitch = floor(random(10, maxSwitchTime));
         modeSwitchCounter = 0;
@@ -184,7 +184,7 @@ function timedEvents() {
     }
 
     //shapes
-    if (shapeSwitchCounter % (nextShapeSwitch * 60) == 0) {
+    if (shapeSwitchCounter > (nextShapeSwitch * 60)) {
         switchShapes();
         if (tiles[0].state == 1) nextShapeSwitch = floor(random(10, maxSwitchTime));
         else nextShapeSwitch = floor(random(10, maxSwitchTime/2))     //circles should be there for less time than squares
@@ -194,7 +194,7 @@ function timedEvents() {
     }
 
 	//blobs
-	if (blobSwitchCounter % (nextBlobSwitch * 60) == 0) {
+	if (blobSwitchCounter > (nextBlobSwitch * 60)) {
         randomBlobMode();
         nextBlobSwitch = floor(random(10, maxSwitchTime));
         blobSwitchCounter = 0;
@@ -358,6 +358,7 @@ function randomMode() {
 function applyRotationMode() {
     console.log("rotationMode: " + rotationMode);
     switch (rotationMode) {
+        //none rotating
         case 1:
             areRotating = false;
             for (let i = 0; i < tiles.length; i++) {
@@ -365,6 +366,7 @@ function applyRotationMode() {
                 b.isRotating = false;
             }
         break;
+		//individual rotation
         case 2:
             areRotating = false;
             for (let i = 0; i < tiles.length; i++) {
@@ -372,6 +374,7 @@ function applyRotationMode() {
                 b.isRotating = true;
             }
         break;
+		//global rotation to the right
         case 3:
             areRotating = true;
             for (let i = 0; i < tiles.length; i++) {
@@ -380,6 +383,7 @@ function applyRotationMode() {
                 b.rotatingRight = true;
             }
         break;
+		//global rotation to the left
         case 4:
             areRotating = true;
             for (let i = 0; i < tiles.length; i++) {
@@ -388,6 +392,7 @@ function applyRotationMode() {
                 b.rotatingRight = false;
             }
         break;
+		//global rotation in opposite directions
         case 5:
             areRotating = true;
             for (let i = 0; i < tiles.length; i++) {
