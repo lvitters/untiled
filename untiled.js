@@ -4,9 +4,9 @@ p5.disableFriendlyErrors = true; // disables FES for better performance
 var tiles = [];
 var tileSize;
 var gap;
-var tilesPerRow = 17;
-var limitedWidth = 1360;
-var limitedHeight = 1040;
+var tilesPerRow = 40;
+var limitedWidth = 2630;
+var limitedHeight = 1300;
 
 //switch between modes / shapes / blobs
 var areOverlapping = true;
@@ -530,15 +530,20 @@ function keyPressed() {
         shuffleArrayRandomly(tiles);
     }
 
-    //draw FPS (gf key)
+    //draw FPS (g key)
     if (keyCode == 71) {
         debug = !debug;
     }
 
-	//easy fullscreen
+	//easy fullscreen (f key)
 	if (keyCode == 70) {
 		let fs = fullscreen();
 		fullscreen(!fs);
+	}
+
+	//screenshot (p key)
+	if (keyCode == 80) {
+		saveCanvas('untiled_screenshot_' + limitedWidth + "x" + limitedHeight + "_" + frameCount, 'png');
 	}
 }
 
