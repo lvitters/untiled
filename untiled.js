@@ -4,9 +4,9 @@ p5.disableFriendlyErrors = true; // disables FES for better performance
 var tiles = [];
 var tileSize;
 var gap;
-var tilesPerRow = 40;
-var limitedWidth = 2630;
-var limitedHeight = 1300;
+var tilesPerRow = 26;				//needs to be an even number
+var limitedWidth = 1315;			//2630;
+var limitedHeight = 650;			//1300;
 
 //switch between modes / shapes / blobs
 var areOverlapping = true;
@@ -75,6 +75,8 @@ function setup() {
     buildGrid();
     pushTiles();
     randomMode();
+	//rotationMode = 2;
+	//applyRotationMode();							//set manual rotation mode
     randomRotationMode();
 	//applyBlobMode(2); 							//for testing blobs
 	randomBlobMode();
