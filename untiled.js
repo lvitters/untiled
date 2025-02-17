@@ -5,8 +5,8 @@ var tiles = [];
 var tileSize;
 var gap;
 var tilesPerRow = 26;				//needs to be an even number
-var limitedWidth = 1315;			//2630;
-var limitedHeight = 650;			//1300;
+var limitedWidth = 1000;
+var limitedHeight = 1000;
 
 //switch between modes / shapes / blobs
 var areOverlapping = true;
