@@ -4,7 +4,7 @@ p5.disableFriendlyErrors = true; // disables FES for better performance
 var tiles = [];
 var tileSize;
 var gap;
-var tilesPerRow = 26;				//needs to be an even number
+var tilesPerRow = 16;				//needs to be an even number, maybe?
 var limitedWidth = 1000;
 var limitedHeight = 1000;
 

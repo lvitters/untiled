@@ -103,27 +103,40 @@ class Tile {
         }
 
         //a rect is a bunch of vertices along straight lines
-        //top of rect
-        for (let x = -this.size/2; x < this.size/2; x += this.size/2/5) {
-            this.rect.push(createVector(x, -this.size/2));
+        //create exactly 40 vertices to match circle
+        for (let i = 0; i < 40; i++) {
+            let progress = i / 40; // 0 to 1 around the perimeter
+            let x, y;
+            
+            if (progress < 0.25) {
+                // top side
+                let t = progress * 4;
+                x = lerp(-this.size/2, this.size/2, t);
+                y = -this.size/2;
+            } else if (progress < 0.5) {
+                // right side
+                let t = (progress - 0.25) * 4;
+                x = this.size/2;
+                y = lerp(-this.size/2, this.size/2, t);
+            } else if (progress < 0.75) {
+                // bottom side
+                let t = (progress - 0.5) * 4;
+                x = lerp(this.size/2, -this.size/2, t);
+                y = this.size/2;
+            } else {
+                // left side
+                let t = (progress - 0.75) * 4;
+                x = -this.size/2;
+                y = lerp(this.size/2, -this.size/2, t);
+            }
+            
+            this.rect.push(createVector(x, y));
         }
-        //right side
-        for (let y = -this.size/2; y < this.size/2; y += this.size/2/5) {
-            this.rect.push(createVector(this.size/2, y));
-        }
-        //bottom
-        for (let x = this.size/2; x > -this.size/2; x -= this.size/2/5) {
-            this.rect.push(createVector(x, this.size/2));
-        }
-        //left side
-        for (let y = this.size/2; y > -this.size/2; y -= this.size/2/5) {
-            this.rect.push(createVector(-this.size/2, y));
-        }
+
+		// console.log(this.rect.length + " " + this.circle.length);
     }
 
     drawShape() {
-		//init xT
-		if (this.isBlobbing) var xT = Math.random() * 100; //use JS native random function for performance
         //look at each vertex
         for (let i = 0; i < this.circle.length; i++) {
             let v1;
@@ -137,8 +150,7 @@ class Tile {
             let v2 = this.morph[i];
 			//apply blobbing or not
 			if (this.isBlobbing) {
-				let offsetRadius = map(noise(this.xT), 0, 1, -.2, .2);
-				//console.log("index: " + this.index + " offset: " + offsetRadius);
+				let offsetRadius = map(noise(this.xT + i * 0.1), 0, 1, -.3, .3);
 				let x = offsetRadius * cos(i);
 				let y = offsetRadius * sin(i);
 				v2.x += x;
@@ -154,5 +166,14 @@ class Tile {
 				vertex(v.x, v.y);
 			});
 		endShape(CLOSE);
+		
+		//debug: draw red circles at each vertex
+		// push();
+		// fill(255, 100, 100);
+		// noStroke();
+		// this.morph.forEach(v => {
+		// 	circle(v.x, v.y, 3);
+		// });
+		// pop();
     }
 }
