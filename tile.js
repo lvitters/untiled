@@ -150,7 +150,7 @@ class Tile {
             let v2 = this.morph[i];
 			//apply blobbing or not
 			if (this.isBlobbing) {
-				let offsetRadius = map(noise(this.xT + i * 0.1), 0, 1, -.3, .3);
+				let offsetRadius = map(noise(this.xT + i * 0.1), 0, 1, -this.size * 0.005, this.size * 0.005);
 				let x = offsetRadius * cos(i);
 				let y = offsetRadius * sin(i);
 				v2.x += x;
