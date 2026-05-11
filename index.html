@@ -4,24 +4,49 @@
     <script src="untiled.js"></script>
   </head>
   <body>
+    <div id="canvas-wrapper" style="position: relative;">
+      <div id="warp-container" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; transform-origin: 0 0;">
+        <video id="video-elt" preload="auto" loop muted playsinline style="display:none; width: 100%; height: 100%; position: absolute; top: 0; left: 0; z-index: 10;">
+          <source src="Square.mp4" type="video/mp4">
+          Your browser does not support the video tag.
+        </video>
+        <!-- p5 canvas will be here -->
+      </div>
+    </div>
   </body>
 </html>
-
 
 <style>
   html, body {
     height: 100%;
+    overflow: hidden;
   }
 
   body {
     margin: 0;
     display: flex;
     background-color: black;
-
-    /* This centers our sketch horizontally. */
     justify-content: center;
-
-    /* This centers our sketch vertically. */
     align-items: center;
+  }
+
+  .corner-handle {
+    width: 20px;
+    height: 20px;
+    background: rgba(255, 255, 255, 0.3);
+    border: 1px solid white;
+    position: absolute;
+    cursor: move;
+    z-index: 1000;
+    display: none;
+    transform: translate(-50%, -50%);
+  }
+
+  .corner-handle:hover {
+    background: rgba(255, 255, 255, 0.6);
+  }
+
+  .corner-handle.active {
+    display: block;
   }
 </style>

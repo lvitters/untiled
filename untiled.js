@@ -65,12 +65,41 @@ var strokeAlphaTarget;
 // debug
 var debug = false;
 
+// projection mapping
+var showMapping = false;
+var corners = [];
+var handles = [];
+var warpElt;
+var videoElt;
+var showVideo = false;
+
 function setup() {
-    createCanvas(limitedWidth, limitedHeight);      // limit for performance
+    let cvs = createCanvas(limitedWidth, limitedHeight);      // limit for performance
+    cvs.parent('warp-container');
+    
+    warpElt = document.getElementById('warp-container');
+    videoElt = document.getElementById('video-elt');
+    if (videoElt) {
+        console.log("Video element found in setup");
+        videoElt.loop = true; // Ensure looping is enabled
+        videoElt.load(); // Force loading
+        videoElt.oncanplay = () => console.log("Video is ready to play");
+        videoElt.onerror = (e) => console.error("Video error:", e);
+    } else {
+        console.error("Video element NOT found in setup!");
+    }
+
+    // Set wrapper size to match canvas
+    let wrapper = document.getElementById('canvas-wrapper');
+    wrapper.style.width = limitedWidth + 'px';
+    wrapper.style.height = limitedHeight + 'px';
+
 	colorMode(HSB, 100, 100, 100, 100);
     rectMode(CENTER);
     frameRate(60);
     pixelDensity(1);    							// limit for performance
+
+    initMapping();
 
     buildGrid();
     pushTiles();
@@ -80,6 +109,126 @@ function setup() {
     randomRotationMode();
 	// applyBlobMode(2); 							// for testing blobs
 	randomBlobMode();
+}
+
+function initMapping() {
+    // Initial corner positions (normalized to canvas size)
+    let initialCorners = [
+        {x: 0, y: 0},
+        {x: limitedWidth, y: 0},
+        {x: limitedWidth, y: limitedHeight},
+        {x: 0, y: limitedHeight}
+    ];
+
+    // Try to load from localStorage for persistence
+    let saved = localStorage.getItem('untiled_mapping');
+    if (saved) {
+        try {
+            initialCorners = JSON.parse(saved);
+            console.log("Loaded mapping from localStorage");
+        } catch(e) { console.error("Error loading mapping:", e); }
+    }
+
+    for (let i = 0; i < 4; i++) {
+        let h = createDiv('');
+        h.class('corner-handle');
+        h.parent('canvas-wrapper');
+        h.id('handle-' + i);
+
+        // Initial position
+        h.position(initialCorners[i].x, initialCorners[i].y, 'absolute');
+        corners.push({x: initialCorners[i].x, y: initialCorners[i].y});
+
+        // Dragging logic
+        let isDragging = false;
+        h.elt.onmousedown = (e) => {
+            isDragging = true;
+            e.preventDefault();
+        };
+
+        window.addEventListener('mousemove', (e) => {
+            if (isDragging) {
+                let rect = document.getElementById('canvas-wrapper').getBoundingClientRect();
+                let x = e.clientX - rect.left;
+                let y = e.clientY - rect.top;
+
+                h.style('left', x + 'px');
+                h.style('top', y + 'px');
+                corners[i].x = x;
+                corners[i].y = y;
+                updateWarp();
+            }
+        });
+
+        window.addEventListener('mouseup', () => {
+            isDragging = false;
+        });
+
+        handles.push(h);
+    }
+
+    // Apply initial warp
+    updateWarp();
+}
+function updateWarp() {
+    // source points (original canvas corners)
+    let src = [0, 0, limitedWidth, 0, limitedWidth, limitedHeight, 0, limitedHeight];
+    // destination points (dragged handles)
+    let dst = [corners[0].x, corners[0].y, corners[1].x, corners[1].y, corners[2].x, corners[2].y, corners[3].x, corners[3].y];
+    
+    let transform = getPerspectiveTransform(src, dst);
+    
+    // Normalize matrix by h22
+    let h22 = transform[8];
+    for (let i = 0; i < 9; i++) transform[i] /= h22;
+
+    // Convert 3x3 homography to 4x4 matrix for matrix3d (column-major)
+    let m = [
+        transform[0], transform[3], 0, transform[6],
+        transform[1], transform[4], 0, transform[7],
+        0, 0, 1, 0,
+        transform[2], transform[5], 0, transform[8]
+    ];
+    
+    warpElt.style.transform = `matrix3d(${m.join(',')})`;
+}
+
+// Homography solver
+function getPerspectiveTransform(src, dst) {
+    function adj(m) {
+        return [
+            m[4] * m[8] - m[5] * m[7], m[2] * m[7] - m[1] * m[8], m[1] * m[5] - m[2] * m[4],
+            m[5] * m[6] - m[3] * m[8], m[0] * m[8] - m[2] * m[6], m[2] * m[3] - m[0] * m[5],
+            m[3] * m[7] - m[4] * m[6], m[1] * m[6] - m[0] * m[7], m[0] * m[4] - m[1] * m[3]
+        ];
+    }
+    function mult(a, b) {
+        let c = Array(9).fill(0);
+        for (let i = 0; i < 3; i++) {
+            for (let j = 0; j < 3; j++) {
+                for (let k = 0; k < 3; k++) {
+                    c[3 * i + j] += a[3 * i + k] * b[3 * k + j];
+                }
+            }
+        }
+        return c;
+    }
+    function multVec(m, v) {
+        return [
+            m[0] * v[0] + m[1] * v[1] + m[2] * v[2],
+            m[3] * v[0] + m[4] * v[1] + m[5] * v[2],
+            m[6] * v[0] + m[7] * v[1] + m[8] * v[2]
+        ];
+    }
+    function basisToPoints(x1, y1, x2, y2, x3, y3, x4, y4) {
+        let m = [x1, x2, x3, y1, y2, y3, 1, 1, 1];
+        let v = multVec(adj(m), [x4, y4, 1]);
+        return mult(m, [v[0], 0, 0, 0, v[1], 0, 0, 0, v[2]]);
+    }
+    
+    let s = basisToPoints(src[0], src[1], src[2], src[3], src[4], src[5], src[6], src[7]);
+    let d = basisToPoints(dst[0], dst[1], dst[2], dst[3], dst[4], dst[5], dst[6], dst[7]);
+    return mult(d, adj(s));
 }
 
 function draw() {
@@ -556,9 +705,9 @@ function keyPressed() {
         orderArrayByAscendingIndex(tiles);
     }
 
-    // shuffle array randomly (s key)
+    // save projection mapping (s key)
     if (keyCode == 83) {
-        shuffleArrayRandomly(tiles);
+        saveMapping();
     }
 
     // draw FPS (g key)
@@ -574,10 +723,67 @@ function keyPressed() {
 
 	// screenshot (p key)
 	if (keyCode == 80) {
-		saveCanvas('untiled_screenshot_' + limitedWidth + "x" + limitedHeight + "_" + frameCount, 'png');
+	    saveCanvas('untiled_screenshot_' + limitedWidth + "x" + limitedHeight + "_" + frameCount, 'png');
 	}
+
+	// toggle video (v key)
+	if (keyCode == 86) {
+	    toggleVideo();
+	}
+
+	// projection mapping toggle (c key)
+	if (keyCode == 67) {
+	    toggleMapping();
+	}
+	}
+
+	function toggleVideo() {
+	showVideo = !showVideo;
+	if (showVideo) {
+		console.log("Switching to video mode");
+		if (videoElt) {
+			videoElt.style.display = 'block';
+			// Removed: videoElt.currentTime = 0;
+			let playPromise = videoElt.play();
+			if (playPromise !== undefined) {
+				playPromise.then(_ => {
+					console.log("Video playing successfully");
+				}).catch(error => {
+					console.error("Video play failed:", error);
+				});
+			}
+		} else {
+			console.error("videoElt not found!");
+		}
+	    // Hide canvas via display
+	    let canvas = document.getElementsByTagName('canvas')[0];
+		if (canvas) canvas.style.display = 'none';
+	} else {
+		console.log("Switching to canvas mode");
+	    if (videoElt) {
+			videoElt.style.display = 'none';
+			videoElt.pause();
+		}
+	    // Show canvas
+	    let canvas = document.getElementsByTagName('canvas')[0];
+		if (canvas) canvas.style.display = 'block';
+	}
+	}
+
+	function saveMapping() {    // Save to file
+    saveJSON(corners, 'corners.json');
+    // Save to localStorage for automatic persistence
+    localStorage.setItem('untiled_mapping', JSON.stringify(corners));
+    console.log("Mapping saved to JSON and localStorage");
 }
 
+function toggleMapping() {
+	showMapping = !showMapping;
+	for (let h of handles) {
+	    if (showMapping) h.addClass('active');
+	    else h.removeClass('active');
+	}
+	}
 // render how many FPS the sketch is running at
 function showDebug() {
     fill(255);
